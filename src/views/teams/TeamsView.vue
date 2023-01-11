@@ -33,10 +33,10 @@
             </div>
           </div>
           <div class="hidden xl:flex flex-row gap-2">
-            <Dropdown id_label="teams" :options="teamOptions" />
-            <Dropdown id_label="groups" :options="groupOptions" />
-            <Dropdown id_label="roles" :options="roleOptions" />
-            <Dropdown id_label="status" :options="statusOptions" />
+            <Dropdown id_label="Teams" :options="teamOptions" />
+            <Dropdown id_label="Groups" :options="groupOptions" />
+            <Dropdown id_label="Roles" :options="roleOptions" />
+            <Dropdown id_label="Status" :options="statusOptions" />
           </div>
           <div>
             <button @click="viewFilters = true" class="flex xl:hidden">
@@ -426,7 +426,9 @@ import Dropdown from "@/components/util/Dropdown.vue";
 const teamMembers = ref([<Member>{}]);
 
 const dropdownOpen = ref(false);
-const viewFilters = ref(true);
+const viewFilters = ref(
+  localStorage.getItem("viewFilters") === "true" ? true : false
+);
 
 const addMemberModalShow = ref<boolean>(false);
 

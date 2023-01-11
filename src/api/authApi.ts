@@ -11,9 +11,8 @@ import type {
 } from './types';
 
 // const BASE_URL = import.meta.env.VITE_API_URL;
-const BASE_URL = "http://localhost:7013"
-
-
+const BASE_URL = "http://localhost:7013";
+const token = localStorage.getItem('token');
 
 export const authApi = axios.create({
   baseURL: BASE_URL,
@@ -22,18 +21,19 @@ export const authApi = axios.create({
 
 authApi.defaults.headers.common['Content-Type'] = 'application/json';
 authApi.defaults.headers.common['Access-Control-Allow-Origin'] = '*';
+authApi.defaults.headers.common['Authorization'] = `Bearer ${token}`
 
 
 // Request interceptors
-authApi.interceptors.request.use(
-  (config: AxiosRequestConfig) => {
-    authApi.defaults.headers.common['Authorization'] = `Bearer ${localStorage.getItem('token')}`
-    return config;
-  },
-  (error: any) => {
-    Promise.reject(error);
-  }
-);
+// authApi.interceptors.request.use(
+//   (config: AxiosRequestConfig) => {
+//     authApi.defaults.headers.common['Authorization'] = `Bearer ${token}`
+//     return config;
+//   },
+//   (error: any) => {
+//     Promise.reject(error);
+//   }
+// );
 
 // Response interceptors
 authApi.interceptors.response.use(

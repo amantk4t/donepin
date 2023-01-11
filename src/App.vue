@@ -2,17 +2,14 @@
 import { ref, onMounted, onUnmounted, watchEffect } from "vue";
 import { RouterView } from "vue-router";
 import { getMeFn } from "@/api/authApi";
-import useGroupApi from "@/api/group";
+import { getGroups, getGroupById } from "@/api/teamApi";
 import { useRoute } from "vue-router";
 import NavBar from "@/components/NavBar.vue";
 import SideBar from "@/components/SideBar.vue";
 import type { IUser } from "./api/types";
-import { useAuthStore } from "./stores/authStore";
-
-const store = useAuthStore();
 
 const initials = ref("SS");
-const userName = ref<IUser>();
+const user = ref({} as IUser);
 const route = useRoute();
 const showMainApp = ref(true);
 const showMenu = ref(true);
@@ -29,25 +26,30 @@ const unsubscribe = watchEffect(() => {
   } else {
     showMainApp.value = true;
   }
-
-  if (userName.value?.firstName) {
-    console.log("Value changed");
-    initials.value = getInitials(
-      userName.value?.firstName,
-      userName.value?.lastName
-    );
-  }
 });
 
-onMounted(async () => {
-  console.log(await useGroupApi().getGroup());
-  console.log(store.authUser);
-  userName.value = (await getMeFn()).data;
+const getTeams = async () => {
+  console.log("Fetching teams ...");
+  // const teams = await getGroup(user.value);
+  // const teams = await getGroups();
+  const groups = await getGroupById(user.value);
+  // console.log(teams);
+  console.log(groups);
+  console.log("Done Fetching teams!");
+};
+
+const getProfile = async () => {
+  console.log("Fetching profile ...");
+  user.value = (await getMeFn()).data;
   initials.value = getInitials(
-    userName.value?.firstName,
-    userName.value?.lastName
+    (await getMeFn()).data?.firstName,
+    (await getMeFn()).data?.lastName
   );
-  console.log(userName.value);
+  console.log("Done Fetching profile!");
+};
+
+onMounted(() => {
+  getProfile();
 });
 
 onUnmounted(() => {
@@ -94,5 +96,21 @@ onUnmounted(() => {
   transform: translateY(-20px);
   position: absolute;
   opacity: 0;
+}
+
+*::-webkit-scrollbar-track {
+  -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+  background-color: #f5f5f5;
+}
+
+*::-webkit-scrollbar {
+  width: 5px;
+  background-color: #f5f5f5;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #00000066;
+  border: 1px solid #555555aa;
+  border-radius: 8px;
 }
 </style>

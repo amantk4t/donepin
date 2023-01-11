@@ -1,35 +1,21 @@
 import authApi from "./authApi";
-import axios from 'axios';
-import type { AxiosRequestConfig } from "axios";
 import type { ILoginResponse, ISignUpInput, IUser } from "./types";
 
-// const BASE_URL = 'http://localhost:7013';
-const BASE_URL = import.meta.env.VITE_API_URL;
 
-const teamsApi = axios.create({
-    baseURL: BASE_URL
-})
+export const getGroup = async (user: IUser) => {
+    const response = await authApi.post<IUser>('/user/getGroups', user);
+    return response.data;
+}
 
-// Request interceptors
-teamsApi.interceptors.request.use(
-    (config: AxiosRequestConfig) => {
-        teamsApi.defaults.headers.common['Authorization'] = `Bearer ${localStorage.getItem('token')}`
-        return config;
-    },
-    (error: any) => {
-        Promise.reject(error);
-    }
-);
+export const getGroups = async () => {
+    const response = await authApi.get<IUser>('/user/getGroups');
+    return response.data;
+}
 
-// Response interceptors
-teamsApi.interceptors.response.use(
-    (response) => {
-        return response;
-    },
-    async (error) => {
-        return Promise.reject(error);
-    }
-);
+export const getGroupById = async (user: IUser) => {
+    const response = await authApi.get<IUser>(`/user/getGroupById/${user}`);
+    return response.data;
+}
 
 export const teamMembersFn = async (user: ISignUpInput) => {
     const response = await authApi.post<ILoginResponse>('/user/register', user);
