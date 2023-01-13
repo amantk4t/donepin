@@ -27,40 +27,25 @@
           />
           <p class="mt-1 text-mini">
             Type the Email address to add a new member in your team. If the
-            members does n ot have an account, please ask them to register
+            members does not have an account, please ask them to register
             first.
           </p>
         </div>
         <div class="flex flex-col">
           <span class="text-small">Group</span>
-          <select class="form-default w-full">
-            <option selected>Finance</option>
-            <option value="US">United States</option>
-            <option value="CA">Canada</option>
-            <option value="FR">France</option>
-            <option value="DE">Germany</option>
-          </select>
+          <Dropdown :id_label="groupOptions[0].name" :options="groupOptions" />
         </div>
         <div class="flex flex-row gap-4">
           <div class="flex flex-col w-1/2">
             <span class="text-small">Role</span>
-            <select class="form-default w-full">
-              <option selected>Employee</option>
-              <option value="US">United States</option>
-              <option value="CA">Canada</option>
-              <option value="FR">France</option>
-              <option value="DE">Germany</option>
-            </select>
+            <Dropdown :id_label="roleOptions[0].name" :options="roleOptions" />
           </div>
           <div class="flex flex-col w-1/2">
             <span class="text-small">Status</span>
-            <select class="form-default w-full">
-              <option selected>Active</option>
-              <option value="US">United States</option>
-              <option value="CA">Canada</option>
-              <option value="FR">France</option>
-              <option value="DE">Germany</option>
-            </select>
+            <Dropdown
+              :id_label="statusOptions[0].name"
+              :options="statusOptions"
+            />
           </div>
         </div>
         <div class="flex flex-row gap-4">
@@ -79,13 +64,7 @@
         <div class="flex flex-row gap-4">
           <div class="flex flex-col w-1/2">
             <span class="text-small">Working Time</span>
-            <select class="form-default w-full">
-              <option selected>Full Time</option>
-              <option value="US">United States</option>
-              <option value="CA">Canada</option>
-              <option value="FR">France</option>
-              <option value="DE">Germany</option>
-            </select>
+            <Dropdown :id_label="workingTime[0]" :options="workingTime" />
           </div>
           <div class="flex flex-col w-1/2">
             <span class="text-small">Hours per Week</span>
@@ -100,13 +79,7 @@
         </div>
         <div class="flex flex-col">
           <span class="text-small">Working Days</span>
-          <select class="form-default w-full">
-            <option selected>Monday, Tuesday, Wednesday</option>
-            <option value="US">United States</option>
-            <option value="CA">Canada</option>
-            <option value="FR">France</option>
-            <option value="DE">Germany</option>
-          </select>
+          <Dropdown :id_label="workingDays[0]" :options="workingDays" />
         </div>
         <div class="flex flex-row gap-4">
           <div class="flex flex-col w-1/2">
@@ -135,13 +108,10 @@
           </div>
           <div class="flex flex-col w-1/2">
             <span class="text-small">Vacation Reset Month</span>
-            <select class="form-default w-full">
-              <option selected>January</option>
-              <option value="US">United States</option>
-              <option value="CA">Canada</option>
-              <option value="FR">France</option>
-              <option value="DE">Germany</option>
-            </select>
+            <Dropdown
+              :id_label="vacationResetMonth[0]"
+              :options="vacationResetMonth"
+            />
             <p class="mt-1 text-mini">
               The vacations left from last year will be lost automaticlly to the
               choosen month.
@@ -163,6 +133,7 @@
 
 <script lang="ts" setup>
 import { reactive, ref } from "vue";
+import Dropdown from "../util/Dropdown.vue";
 
 defineProps({
   openModal: {
@@ -176,6 +147,52 @@ const toggleModal = () => {
   emit("closeModal");
 };
 const checkValidation = () => {};
+
+const roleOptions = ref([
+  { name: "Owner", value: "owner" },
+  { name: "Developer", value: "developer" },
+  { name: "Manager", value: "manager" },
+  { name: "Finance", value: "finance" },
+]);
+
+const workingTime = ref(["Full Time", "Part Time", "Freelancer"]);
+
+const workingDays = ref([
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+]);
+
+const vacationResetMonth = ref([
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+]);
+
+const groupOptions = ref([
+  { name: "Design", value: "design" },
+  { name: "Web", value: "web" },
+  { name: "Finance", value: "finance" },
+  { name: "Manage", value: "manage" },
+]);
+
+const statusOptions = ref([
+  { name: "Active", value: "active" },
+  { name: "Disabled", value: "disabled" },
+]);
 </script>
 
 <style scoped>

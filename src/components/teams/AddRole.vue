@@ -73,9 +73,9 @@
             <span class="text-default">Attendance</span>
           </div>
           <div class="flex justify-center text-default w-1/3">
-            <label for="toggleTwo">
+            <label for="toggleOne" class="cursor-pointer">
               <div class="relative">
-                <input type="checkbox" id="toggleTwo" class="sr-only" />
+                <input type="checkbox" id="toggleOne" class="sr-only" />
                 <div class="bg-[#E5E7EB] block h-6 rounded-full w-11"></div>
                 <div
                   class="absolute bg-white dot h-4 left-1 rounded-full top-1 transition w-4"
@@ -83,32 +83,14 @@
               </div>
             </label>
           </div>
-          <div class="flex justify-center">
-            <div class="form-check form-switch">
-              <input
-                class="form-check-input appearance-none w-9 -ml-10 rounded-full float-left h-5 align-top bg-white bg-no-repeat bg-contain bg-gray-300 focus:outline-none cursor-pointer shadow-sm"
-                type="checkbox"
-                role="switch"
-                id="flexSwitchCheckDefault"
-              />
-              <label
-                class="form-check-label inline-block text-gray-800"
-                for="flexSwitchCheckDefault"
-                >Default switch checkbox input</label
-              >
-            </div>
-          </div>
           <div class="flex justify-center text-default w-1/3">
             <label for="toggleTwo">
               <div class="relative">
-                <div class="form-check form-switch">
-                  <input
-                    class="form-check-input appearance-none w-9 -ml-10 rounded-full float-left h-5 align-top bg-white bg-no-repeat bg-contain bg-gray-300 focus:outline-none cursor-pointer shadow-sm"
-                    type="checkbox"
-                    role="switch"
-                    id="flexSwitchCheckDefault"
-                  />
-                </div>
+                <input type="checkbox" id="toggleTwo" class="sr-only" />
+                <div class="bg-[#E5E7EB] block h-6 rounded-full w-11"></div>
+                <div
+                  class="absolute bg-white dot h-4 left-1 rounded-full top-1 transition w-4"
+                ></div>
               </div>
             </label>
           </div>
@@ -179,6 +161,8 @@
 </template>
 
 <script lang="ts" setup>
+import authApi from "@/api/authApi";
+import { onMounted } from "vue";
 defineProps({
   openModal: {
     type: Boolean,
@@ -190,7 +174,18 @@ const emit = defineEmits(["closeModal"]);
 const toggleModal = () => {
   emit("closeModal");
 };
-const checkValidation = () => {};
+const checkValidation = () => {
+  // check whether email is registered in database
+  // if not, show error message
+  authApi.get("/user/getUsers").then((res) => {
+    console.log(res);
+  });
+  // if yes, send email to user
+};
+
+onMounted(async () => {
+  checkValidation();
+});
 </script>
 
 <style scoped>

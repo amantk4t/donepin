@@ -74,6 +74,46 @@ export interface IRestPassword {
   confirmPassword: string;
 }
 
+export interface Team {
+  _id: string
+  workspaceId: string
+  isDeleted: boolean
+  createdAt: Date
+  updatedAt: Date
+  __v: number
+  roles: []
+  groups: []
+  members: []
+  id: string
+}
+
+export interface Roles {
+  finance: {
+    access: boolean
+    manage: boolean
+  }
+  work: {
+    access: boolean
+    manage: boolean
+  }
+  attendance: {
+    access: boolean
+    manage: boolean
+  }
+  team: {
+    access: boolean
+    manage: boolean
+  }
+  _id: string
+  teamId: string
+  name: string
+  isDeleted: boolean
+  __v: number
+  createdAt: Date
+  updatedAt: Date
+  id: string
+}
+
 export interface Member {
   id: number
   memberEmail: string
@@ -97,13 +137,14 @@ export interface Member {
 }
 
 export interface Group {
-  id: number
-  groupName: string
-  memberId: IUser
-  adminId: IUser
-  teamId: Member
-  status: string
+  _id: number
+  name: string
+  teamId: string
   isDeleted: boolean
+  groupMemberId: []
+  status: string
+  __v: number
   createdAt: Date
   updatedAt: Date
+  id: string
 }

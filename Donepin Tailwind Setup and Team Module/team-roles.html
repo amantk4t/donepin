@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+        <title>Team</title>
+        <link href="tailwind_theme/tailwind.css" rel="stylesheet" type="text/css"/>
+        <link href="styles.css" rel="stylesheet" type="text/css"/>
+    </head>
+    <body>
+        <div class="flex min-h-screen" id="app">
+            <include src="sidebar.html"></include>
+            <div class="bg-DPGREY-50 bg-opacity-20 flex flex-1 flex-col" id="main" onclick="toggleModal('add-member')">
+                <include src="header.html"></include>
+                <div class="bg-white dp-shadow px-5" id="menu">
+                    <div class="flex flex-col">
+                        <div class="flex gap-5">
+                            <a href="team-members.html"><button class="button-top-menu">Members</button></a>
+                            <a href="team-groups.html"><button class="button-top-menu">Groups</button></a>
+                            <a href=""><button class="button-top-menu">Roles</button></a>
+                        </div>
+                    </div>
+                </div>
+                <div id="content" class="p-5">
+                    <div class="table-filter">
+                        <div class="flex gap-2">
+                            <div class="button-default">
+                                <img src="images/icon-add-role.svg" class="w-5"/>
+                                <span>Add Role</span>
+                            </div>
+                        </div>
+                        <div class="flex">
+                            <select class="form-filter w-44">
+                                <option selected="">Role</option>
+                                <option value="US">United States</option>
+                                <option value="CA">Canada</option>
+                                <option value="FR">France</option>
+                                <option value="DE">Germany</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-main">
+                        <div class="table-row-head">
+                            <div class="flex">
+                                <div class="flex items-end p-2 w-60">
+                                    <span class="text-small">Role Name</span>
+                                </div>
+                                <div class="hidden p-2 w-48 md:flex md:items-end">
+                                    <span class="text-small">Members</span>
+                                </div>
+                            </div>
+                            <div class="flex items-end justify-end p-2 w-20">
+                                <span class="text-small">Actions</span>
+                            </div>
+                        </div>
+                        <div class="table-row-body">
+                            <div class="flex" id="table-left">
+                                <div class="flex flex-row items-center p-2 w-60">
+                                    <div class="flex flex-col">
+                                        <span class="text-default-semibold">Admin</span>
+                                        <span class="text-small">1 Member</span>
+                                    </div>
+                                </div>
+                                <div class="flex-wrap hidden items-center p-2 w-48 md:flex">
+                                    <div class="avatar-small bg-DPRED-500">                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            QW
+</div>
+                                </div>
+                            </div>
+                            <div class="flex items-start justify-end p-2 w-20" id="table-right">
+                                <div x-data="{ dropdownOpen: false }" class="relative">
+                                    <div class="button-edit" @click="dropdownOpen = !dropdownOpen"> 
+                                        <img src="/images/icon-modify.svg"/>
+                                    </div>
+                                    <div x-show="dropdownOpen" @click="dropdownOpen = false" class="fixed inset-0 h-full w-full z-10"></div>
+                                    <div x-show="dropdownOpen" class="button-edit-dropdown dp-shadow">
+                                        <div class="button-edit-dropdown-links">
+                                            <img src="/images/icon-edit.svg" class="button-edit-dropdown-icon"/><span>Edit</span>
+                                        </div>
+                                        <div class="divider"></div>
+                                        <div class="button-edit-dropdown-links">
+                                            <img src="/images/icon-delete.svg" style="width: 12px; height: 20px;"/><span>Delete</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-row-body">
+                            <div class="flex" id="table-left">
+                                <div class="flex flex-row items-center p-2 w-60">
+                                    <div class="flex flex-col">
+                                        <span class="text-default-semibold">Employee</span>
+                                        <span class="text-small">2 Members</span>
+                                    </div>
+                                </div>
+                                <div class="flex-wrap hidden items-center p-2 w-48 md:flex">
+                                    <div class="flex -space-x-1 overflow-hidden">
+                                        <div class="avatar-small bg-DPRED-500">                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            QW
+</div>
+                                        <div class="avatar-small bg-DPRED-500">                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            QW
+</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-start justify-end p-2 w-20" id="table-right">
+                                <div x-data="{ dropdownOpen: false }" class="relative">
+                                    <div class="button-edit" @click="dropdownOpen = !dropdownOpen"> 
+                                        <img src="/images/icon-modify.svg"/>
+                                    </div>
+                                    <div x-show="dropdownOpen" @click="dropdownOpen = false" class="fixed inset-0 h-full w-full z-10"></div>
+                                    <div x-show="dropdownOpen" class="button-edit-dropdown dp-shadow">
+                                        <div class="button-edit-dropdown-links">
+                                            <img src="/images/icon-edit.svg" class="button-edit-dropdown-icon"/><span>Edit</span>
+                                        </div>
+                                        <div class="divider"></div>
+                                        <div class="button-edit-dropdown-links">
+                                            <img src="/images/icon-delete.svg" style="width: 12px; height: 20px;"/><span>Delete</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-row-body">
+                            <div class="flex" id="table-left">
+                                <div class="flex flex-row items-center p-2 w-60">
+                                    <div class="flex flex-col">
+                                        <span class="text-default-semibold">Client</span>
+                                        <span class="text-small">9 Members</span>
+                                    </div>
+                                </div>
+                                <div class="flex-wrap hidden items-center md:flex p-2 w-48">
+                                    <div class="flex -space-x-1 overflow-hidden">
+                                        <div class="avatar-small bg-DPRED-500">                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            QW
+</div>
+                                        <div class="avatar-small bg-DPRED-500">                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            QW
+</div>
+                                        <div class="avatar-small bg-DPRED-500">                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            QW
+</div>
+                                        <div class="avatar-small bg-DPRED-500">                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            QW
+</div>
+                                        <div class="avatar-small bg-DPRED-500">                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            QW
+</div>
+                                        <div class="avatar-small bg-DPGREY-50">+4&nbsp;</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-start justify-end p-2 w-20" id="table-right">
+                                <div x-data="{ dropdownOpen: false }" class="relative">
+                                    <div class="button-edit" @click="dropdownOpen = !dropdownOpen"> 
+                                        <img src="/images/icon-modify.svg"/>
+                                    </div>
+                                    <div x-show="dropdownOpen" @click="dropdownOpen = false" class="fixed inset-0 h-full w-full z-10"></div>
+                                    <div x-show="dropdownOpen" class="button-edit-dropdown dp-shadow">
+                                        <div class="button-edit-dropdown-links">
+                                            <img src="/images/icon-edit.svg" class="button-edit-dropdown-icon"/><span>Edit</span>
+                                        </div>
+                                        <div class="divider"></div>
+                                        <div class="button-edit-dropdown-links">
+                                            <img src="/images/icon-delete.svg" style="width: 12px; height: 20px;"/><span>Delete</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white fixed flex flex-col h-screen hidden justify-between modal overflow-y-auto pb-20 pt-4 px-5 right-0 shadow-md top-0 w-72 z-30 md:pb-4" id="filters-settings">
+                    <div id="top" class="flex flex-col">
+                        <div class="flex justify-between mb-5" id="title">
+                            <p class="font-bold">Filters</p>
+                            <button onclick="toggleModal('filters-settings')" class="focus:outline-none">
+                                <img src="/images/icon-close.svg"/>
+                            </button>
+                        </div>
+                        <label class="block border-b border-gray-200 mt-4">
+                            <span class="text-xs">Group</span>
+                            <select class="block focus:outline-none form-select mt-1 pb-2 pt-1 w-full">
+                                <option>Design</option>
+                                <option>Web</option>
+                                <option>Finance</option>
+                                <option>Manage</option>
+                            </select>
+                        </label>
+                        <label class="block border-b border-gray-200 mt-4">
+                            <span class="text-xs">Role</span>
+                            <select class="block focus:outline-none form-select mt-1 pb-2 pt-1 w-full">
+                                <option>Owner</option>
+                                <option>Developer</option>
+                                <option>Manager</option>
+                                <option>Finance</option>
+                            </select>
+                        </label>
+                        <label class="block border-b border-gray-200 mt-4">
+                            <span class="text-xs">Status</span>
+                            <select class="block focus:outline-none form-select mt-1 pb-2 pt-1 w-full">
+                                <option>Active</option>
+                                <option>Disabled</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="flex justify-between mt-5" id="bottom">
+                        <button class="bg-white border border-DPGREEN-500 border-dplgreen-400 border-solid flex focus:outline-none items-center justify-center px-3 py-2 rounded-lg text-xs" style="min-width: 110px;" onclick="toggleModal('filters-settings')">Cancel</button>
+                        <button class="bg-DPGREEN-500 border border-DPGREEN-500 border-dplgreen-400 border-solid flex focus:outline-none items-center justify-center px-3 py-2 rounded-lg text-white text-xs" style="min-width: 110px;" onclick="toggleModal('filters-settings')">Done</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script src="js/alpine.js"></script>
+        <script src="js/sidebar.js"></script>
+        <script src="js/modal.js"></script>
+        <script src="js/select.js"></script>
+        <script src="js/src.js"></script>
+    </body>
+</html>

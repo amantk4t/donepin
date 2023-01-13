@@ -10,8 +10,7 @@ import type {
   IuserVerification,
 } from './types';
 
-// const BASE_URL = import.meta.env.VITE_API_URL;
-const BASE_URL = "http://localhost:7013";
+const BASE_URL = import.meta.env.VITE_API_URL;
 const token = localStorage.getItem('token');
 
 export const authApi = axios.create({
@@ -24,7 +23,7 @@ authApi.defaults.headers.common['Access-Control-Allow-Origin'] = '*';
 authApi.defaults.headers.common['Authorization'] = `Bearer ${token}`
 
 
-// Request interceptors
+// // Request interceptors
 // authApi.interceptors.request.use(
 //   (config: AxiosRequestConfig) => {
 //     authApi.defaults.headers.common['Authorization'] = `Bearer ${token}`

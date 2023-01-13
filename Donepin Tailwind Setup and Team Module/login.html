@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+        <title>Login</title>
+        <link href="tailwind_theme/tailwind.css" rel="stylesheet" type="text/css"/>
+        <link href="styles.css" rel="stylesheet" type="text/css"/>
+    </head>
+    <body data-pg-name="Forgot Password?">
+        <div class="flex items-center justify-center min-h-screen">
+            <div class="dp-shadow flex flex-col gap-4 p-9 rounded-2xl w-96">
+                <div class="flex justify-center">
+                    <img src="images/donepin-logo-dark.svg"/>
+                </div>
+                <div class="flex justify-center"> 
+                    <p class="text-center text-default-light">Login to your account!</p>
+                </div>
+                <form class="flex flex-col gap-2"> 
+                    <div>
+                        <label class="text-small">Email:</label>
+                        <input type="email" aria-label="Email" name="Email" required="true" placeholder="Your Email Address" class="form-default w-full"/>
+                    </div>
+                    <div>
+                        <label class="text-small">Password:</label>
+                        <input type="password" aria-label="Email" name="Email" required="true" placeholder="Type your Password" class="focus:ring-DPGREEN-500 form-default w-full"/>
+                    </div>                     
+                </form>
+                <div>
+                    <a href="forgot-password.html" target="_pg_blank" class="hover:duration-200 hover:text-DPGREEN-500 text-DPGREY-500 text-small">Forgot Password?</a>
+                </div>
+                <div class="flex justify-end"><a href="team-members.html"><div class="button-default">
+                            <span>Login</span>
+                        </div></a>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

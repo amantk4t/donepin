@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+        <title>Team</title>
+        <link href="tailwind_theme/tailwind.css" rel="stylesheet" type="text/css"/>
+        <link href="styles.css" rel="stylesheet" type="text/css"/>
+    </head>
+    <body>
+        <div class="flex" id="app">
+            <include src="sidebar.html"></include>
+            <div class="bg-DPGREY-50 bg-opacity-20 flex flex-1 flex-col" id="main" onclick="toggleModal('add-member')">
+                <include src="header.html"></include>
+                <div class="bg-white dp-shadow px-5">
+                    <div class="flex flex-col">
+                        <div class="flex gap-5">
+                            <a href="team-members.html"><button class="button-top-menu">Members</button></a>
+                            <a href=""><button class="button-top-menu">Groups</button></a>
+                            <a href="team-roles.html"><button class="button-top-menu">Roles</button></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex h-full items-end justify-center p-5">
+                    <div class="bottom-box bottom-notification-box">
+                        <div class="flex justify-end w-full">
+                            <div class="button-close">
+                                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTMiIGhlaWdodD0iMTMiIHZpZXdCb3g9IjAgMCAxMyAxMyIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTExLjU5NTggMS41OTcxN0wxLjYwNjIgMTEuNTg2NyIgc3Ryb2tlPSIjNTE1MTUxIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTEuNTk5IDExLjU5MjhMMS42MDEwNyAxLjU5Mjc3IiBzdHJva2U9IiM1MTUxNTEiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo="/>
+                            </div>
+                        </div>
+                        <div class="bottom-notification-box-body">
+                            <h4 class="text-big">Workgroup Invitation</h4>
+                            <p class="text-default-light">User, invited you to join the workgroup Workgroup Name. You have 10 days to respond before the invitation is deleted.</p>
+                            <div class="flex gap-4 justify-center">
+                                <div class="button-done">
+                                    <span>Accept</span>
+                                </div>
+                                <div class="button-decline">
+                                    <span>Decline</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script src="js/sidebar.js"></script>
+        <script src="js/alpine.js"></script>
+        <script src="js/modal.js"></script>
+        <script src="js/select.js"></script>
+        <script src="js/src.js"></script>
+    </body>
+</html>

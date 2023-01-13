@@ -1,55 +1,20 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watchEffect } from "vue";
 import { RouterView } from "vue-router";
-import { getMeFn } from "@/api/authApi";
-import { getGroups, getGroupById } from "@/api/teamApi";
 import { useRoute } from "vue-router";
 import NavBar from "@/components/NavBar.vue";
 import SideBar from "@/components/SideBar.vue";
-import type { IUser } from "./api/types";
 
-const initials = ref("SS");
-const user = ref({} as IUser);
 const route = useRoute();
 const showMainApp = ref(true);
 const showMenu = ref(true);
 
-const getInitials = (firstName: string, lastName: string) => {
-  console.log("firstName", firstName);
-  console.log("lastName", lastName);
-  return firstName?.charAt(0) + lastName?.charAt(0);
-};
-
 const unsubscribe = watchEffect(() => {
-  if (route.name === "login") {
-    showMainApp.value = false;
-  } else {
+  if (route.meta.middleware) {
     showMainApp.value = true;
+  } else {
+    showMainApp.value = false;
   }
-});
-
-const getTeams = async () => {
-  console.log("Fetching teams ...");
-  // const teams = await getGroup(user.value);
-  // const teams = await getGroups();
-  const groups = await getGroupById(user.value);
-  // console.log(teams);
-  console.log(groups);
-  console.log("Done Fetching teams!");
-};
-
-const getProfile = async () => {
-  console.log("Fetching profile ...");
-  user.value = (await getMeFn()).data;
-  initials.value = getInitials(
-    (await getMeFn()).data?.firstName,
-    (await getMeFn()).data?.lastName
-  );
-  console.log("Done Fetching profile!");
-};
-
-onMounted(() => {
-  getProfile();
 });
 
 onUnmounted(() => {
@@ -64,9 +29,8 @@ onUnmounted(() => {
       v-if="showMainApp"
       @close="showMenu = false"
     />
-    <div class="flex-1">
+    <div class="flex-1 max-h-screen overflow-y-auto">
       <NavBar
-        :initials="initials"
         v-if="showMainApp"
         @open-menu="showMenu = true"
         :show-menu="showMenu"
@@ -105,6 +69,7 @@ onUnmounted(() => {
 
 *::-webkit-scrollbar {
   width: 5px;
+  height: 5px;
   background-color: #f5f5f5;
 }
 

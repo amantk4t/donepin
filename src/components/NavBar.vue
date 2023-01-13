@@ -128,74 +128,7 @@
           v-show="notificationToggle"
           class="absolute bg-white dp-shadow mt-2 overflow-hidden right-0 rounded-md w-80 z-20"
         >
-          <div>
-            <div
-              class="border-b border-gray-100 duration-200 flex flex-col gap-1 hover:bg-DPGREY-50 hover:bg-opacity-20 items-start px-4 py-3 transform transition-colors"
-            >
-              <span href="#" class="text-default"
-                >Sara Salah added a new comment.</span
-              >
-              <div class="flex justify-between w-full">
-                <span href="#" class="text-small">Magica School Project</span
-                ><span href="#" class="text-small">3m ago</span>
-              </div>
-            </div>
-            <div
-              class="border-b border-gray-100 duration-200 flex flex-col gap-1 hover:bg-DPGREY-50 hover:bg-opacity-20 items-start px-4 py-3 transform transition-colors"
-            >
-              <span href="#" class="text-default"
-                >You have been added to a project.</span
-              >
-              <div class="flex justify-between w-full">
-                <span href="#" class="text-small">Magica School Project</span
-                ><span href="#" class="text-small">3m ago</span>
-              </div>
-            </div>
-            <div
-              class="border-b border-gray-100 duration-200 flex flex-col gap-1 hover:bg-DPGREY-50 hover:bg-opacity-20 items-start px-4 py-3 transform transition-colors"
-            >
-              <span href="#" class="text-default-light"
-                >You have been added to a new team.</span
-              >
-              <div class="flex justify-between w-full">
-                <span href="#" class="text-small">Magica School Project</span
-                ><span href="#" class="text-small">3m ago</span>
-              </div>
-            </div>
-            <div
-              class="border-b border-gray-100 duration-200 flex flex-col gap-1 hover:bg-DPGREY-50 hover:bg-opacity-20 items-start px-4 py-3 transform transition-colors"
-            >
-              <span href="#" class="text-default-light"
-                >Mark Boss replied to your comment.</span
-              >
-              <div class="flex justify-between w-full">
-                <span href="#" class="text-small">Magica School Project</span
-                ><span href="#" class="text-small">3m ago</span>
-              </div>
-            </div>
-            <div
-              class="border-b border-gray-100 duration-200 flex flex-col gap-1 hover:bg-DPGREY-50 hover:bg-opacity-20 items-start px-4 py-3 transform transition-colors"
-            >
-              <span href="#" class="text-default-light"
-                >Your absence request has been approved.</span
-              >
-              <div class="flex justify-between w-full">
-                <span href="#" class="text-small">Absence</span
-                ><span href="#" class="text-small">3m ago</span>
-              </div>
-            </div>
-            <div
-              class="border-b border-gray-100 duration-200 flex flex-col gap-1 hover:bg-DPGREY-50 hover:bg-opacity-20 items-start px-4 py-3 transform transition-colors"
-            >
-              <span href="#" class="text-default-light"
-                >Your attendance change has been declined.</span
-              >
-              <div class="flex justify-between w-full">
-                <span href="#" class="text-small">Attendance</span
-                ><span href="#" class="text-small">3m ago</span>
-              </div>
-            </div>
-          </div>
+          <Notifications />
           <a
             href="#"
             class="bg-DPGREEN-500 block hover:bg-DPGREEN-400 py-2 text-center text-white"
@@ -351,23 +284,39 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watchEffect } from "vue";
+import { ref, watchEffect, onMounted } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
+import { getGroups, getGroupById, getRoles } from "@/api/teamApi";
+import type { IUser } from "@/api/types";
+import Notifications from "@/components/Notifications.vue";
+import { useDataStore } from "@/stores/dataStore";
+
+const user = ref({} as IUser);
 
 const props = defineProps({
-  initials: {
-    type: String,
-    default: "SP",
-  },
   showMenu: {
     type: Boolean,
     default: false,
   },
 });
 
-const initials = ref(props.initials);
+const initials = ref("SS");
 const route = useRoute();
+
+const getInitials = () => {
+  return (
+    user.value.firstName.charAt(0) + user.value.lastName.charAt(0)
+  ).toUpperCase();
+};
+
+onMounted(async () => {
+  console.log("Fetching user");
+  await useDataStore().fetchUser();
+  user.value = useDataStore().user;
+  console.log("User", user.value);
+  initials.value = getInitials();
+});
 
 const projectToggle = ref(false);
 const notificationToggle = ref(false);
@@ -401,10 +350,4 @@ const logout = () => {
   localStorage.clear();
   router.push("/");
 };
-
-const unsubscribe = watchEffect(() => {
-  initials.value = props.initials;
-});
 </script>
-
-<style lang="scss" scoped></style>

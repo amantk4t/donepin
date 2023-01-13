@@ -5,16 +5,22 @@
       class="fixed inset-0 h-full w-full"
       @click="viewOptions = false"
     ></div>
-    <div class="h-10 bg-white flex border border-gray-200 rounded items-center">
+    <div class="h-10 bg-white flex shadow rounded items-center">
       <input
         name="select"
         id="select"
-        :value="selected"
+        :placeholder="selected"
+        :value="typedSelection"
         class="normalcase px-4 appearance-none outline-none text-gray-800 w-full"
         checked
       />
       <button
+        :class="{ invisible: typedSelection.length === 0 }"
         class="cursor-pointer outline-none focus:outline-none transition-all text-gray-300 hover:text-gray-600"
+        @click="
+          selected = '';
+          typedSelection = '';
+        "
       >
         <svg
           class="w-4 h-4 mx-2 fill-current"
@@ -31,10 +37,10 @@
       </button>
       <label
         @click="toggleOptions"
-        class="cursor-pointer outline-none focus:outline-none border-l border-gray-200 transition-all text-gray-300 hover:text-gray-600"
+        class="cursor-pointer outline-none focus:outline-none transition-all text-gray-300 hover:text-gray-600"
       >
         <svg
-          :class="{ 'rotate-180': viewOptions }"
+          :class="{ 'rotate-180': !viewOptions }"
           class="w-4 h-4 mx-2 fill-current transition transform duration-300"
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
@@ -50,15 +56,16 @@
 
     <div
       v-if="viewOptions"
-      class="absolute rounded shadow bg-white overflow-hidden peer-checked:flex flex-col w-full mt-1 border border-gray-200 z-50 max-h-48 overflow-y-auto"
+      class="absolute rounded-br rounded-bl shadow top-9 bg-white overflow-hidden peer-checked:flex flex-col w-full mt-1 z-50 max-h-48 overflow-y-auto"
     >
-      <ul v-for="option in options" class="cursor-pointer group">
+      <ul class="cursor-pointer group" v-for="option in options">
         <li
           @click="
             selected = option.value;
+            typedSelection = option.name;
             viewOptions = false;
           "
-          class="block p-2 border-transparent border-l-4 group-hover:border-blue-600 group-hover:bg-gray-100"
+          class="block p-2 border-transparent border-l-4 group-hover:bg-gray-100"
         >
           {{ option.name }}
         </li>
@@ -81,6 +88,7 @@ const props = defineProps({
   },
 });
 
+const typedSelection = ref(""); // typed selection
 const selected = ref(props.id_label); // selected option
 const viewOptions = ref(false);
 
@@ -89,3 +97,26 @@ const toggleOptions = () => {
   console.log(viewOptions.value);
 };
 </script>
+
+<style scoped>
+input::placeholder {
+  @apply text-gray-400;
+}
+
+div::-webkit-scrollbar-track {
+  -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+  background-color: #f5f5f5;
+}
+
+div::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+  background-color: #f5f5f5;
+}
+
+div::-webkit-scrollbar-thumb {
+  background-color: #ff0000;
+  border: 1px solid #555555aa;
+  border-radius: 8px;
+}
+</style>
