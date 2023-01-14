@@ -50,7 +50,13 @@
           <span class="text-small">Actions</span>
         </div>
       </div>
-      <div class="table-row-body" v-for="role in roles" :key="role.id">
+      <LoadingShimmer v-for="i in 3" v-if="loading" />
+      <div
+        class="table-row-body items-center"
+        v-for="role in roles"
+        :key="role.id"
+        v-else
+      >
         <div class="flex" id="table-left">
           <div class="flex flex-row items-center p-2 w-60">
             <div class="flex flex-col">
@@ -69,21 +75,33 @@
             </div>
           </div>
         </div>
-        <Modify @toggleEdit="editRoleModalShow = true" />
+        <Modify
+          @click="selectedRole = role"
+          @toggleEdit="editRoleModalShow = true"
+          v-if="role.name !== 'Admin'"
+        />
+        <p class="text-gray-400" v-else>
+          This Role Can Not Be Modified Or Deleted
+        </p>
       </div>
     </div>
   </div>
-  <transition-group name="slide-fade">
+  <transition name="slide-fade" appear>
     <!-- <NewMember /> -->
     <AddRole
       :openModal="addRoleModalShow"
+      :team-id="teamId"
       @closeModal="toggleModal('add-role')"
     />
+  </transition>
+  <div>
     <EditRole
+      v-if="editRoleModalShow"
+      :role="selectedRole"
       :openModal="editRoleModalShow"
       @closeModal="toggleModal('edit-role')"
     />
-  </transition-group>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -92,8 +110,13 @@ import AddRole from "@/components/teams/AddRole.vue";
 import EditRole from "@/components/teams/EditRole.vue";
 import { useDataStore } from "@/stores/dataStore";
 import Modify from "@/components/util/Modify.vue";
+import LoadingShimmer from "@/components/util/LoadingShimmer.vue";
+import type { Roles } from "@/api/types";
 
-const roles = useDataStore().roles;
+const roles = ref([] as Roles[]);
+const teamId = ref();
+const selectedRole = ref({} as Roles);
+const loading = ref<boolean>(false);
 
 const addRoleModalShow = ref<boolean>(false);
 const editRoleModalShow = ref<boolean>(false);
@@ -107,9 +130,12 @@ const toggleModal = (modalName: string) => {
     console.log(editRoleModalShow.value);
   }
 };
-const dropdownOpen = ref(false);
 
-onMounted(() => {
-  console.log(roles);
+onMounted(async () => {
+  loading.value = true;
+  roles.value = await useDataStore().fetchRoles();
+  console.log(roles.value);
+  teamId.value = useDataStore().teamId;
+  loading.value = false;
 });
 </script>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watchEffect } from "vue";
+import { ref, onUnmounted, watchEffect } from "vue";
 import { RouterView } from "vue-router";
 import { useRoute } from "vue-router";
 import NavBar from "@/components/NavBar.vue";

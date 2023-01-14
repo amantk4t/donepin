@@ -284,15 +284,23 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watchEffect, onMounted } from "vue";
+import { ref, onMounted } from "vue";
 import router from "@/router";
 import { useRoute } from "vue-router";
-import { getGroups, getGroupById, getRoles } from "@/api/teamApi";
 import type { IUser } from "@/api/types";
 import Notifications from "@/components/Notifications.vue";
 import { useDataStore } from "@/stores/dataStore";
 
 const user = ref({} as IUser);
+const initials = ref("SS");
+const route = useRoute();
+const projectToggle = ref(false);
+const notificationToggle = ref(false);
+const searchToggle = ref(false);
+const faqToggle = ref(false);
+const profileToggle = ref(false);
+
+const emit = defineEmits(["openMenu"]);
 
 const props = defineProps({
   showMenu: {
@@ -301,33 +309,15 @@ const props = defineProps({
   },
 });
 
-const initials = ref("SS");
-const route = useRoute();
+const openMenu = () => {
+  console.log("Open", props.showMenu);
+  emit("openMenu");
+};
 
 const getInitials = () => {
   return (
     user.value.firstName.charAt(0) + user.value.lastName.charAt(0)
   ).toUpperCase();
-};
-
-onMounted(async () => {
-  console.log("Fetching user");
-  await useDataStore().fetchUser();
-  user.value = useDataStore().user;
-  console.log("User", user.value);
-  initials.value = getInitials();
-});
-
-const projectToggle = ref(false);
-const notificationToggle = ref(false);
-const searchToggle = ref(false);
-const faqToggle = ref(false);
-const profileToggle = ref(false);
-
-const emit = defineEmits(["openMenu"]);
-const openMenu = () => {
-  console.log("Open", props.showMenu);
-  emit("openMenu");
 };
 
 const showProject = () => {
@@ -350,4 +340,12 @@ const logout = () => {
   localStorage.clear();
   router.push("/");
 };
+
+onMounted(async () => {
+  console.log("Fetching user");
+  await useDataStore().fetchUser();
+  user.value = useDataStore().user;
+  console.log("User", user.value);
+  initials.value = getInitials();
+});
 </script>

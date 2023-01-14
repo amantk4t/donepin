@@ -52,7 +52,13 @@
         </div>
       </div>
 
-      <div class="table-row-body" v-for="group in groups" :key="group.id">
+      <LoadingShimmer v-for="i in 5" v-if="loading" />
+      <div
+        class="table-row-body"
+        v-else
+        v-for="group in groups"
+        :key="group.id"
+      >
         <div class="flex" id="table-left">
           <div class="flex flex-row items-center p-2 w-60">
             <div class="flex flex-col">
@@ -95,10 +101,13 @@ import AddGroup from "@/components/teams/AddGroup.vue";
 import EditGroup from "@/components/teams/EditGroup.vue";
 import { useDataStore } from "@/stores/dataStore";
 import Edit from "@/components/util/Modify.vue";
+import LoadingShimmer from "@/components/util/LoadingShimmer.vue";
+import type { Group } from "@/api/types";
 
 const addGroupModalShow = ref<boolean>(false);
 const editGroupModalShow = ref<boolean>(false);
-const groups = useDataStore().groups;
+const groups = ref([] as Group[]);
+const loading = ref<boolean>(false);
 
 const toggleModal = (modalName: string) => {
   if (modalName === "add-group") {
@@ -108,7 +117,9 @@ const toggleModal = (modalName: string) => {
   }
 };
 
-onMounted(() => {
-  console.log(groups);
+onMounted(async () => {
+  loading.value = true;
+  groups.value = await useDataStore().fetchGroups();
+  loading.value = false;
 });
 </script>

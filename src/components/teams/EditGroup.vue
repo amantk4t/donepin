@@ -103,6 +103,8 @@
 </template>
 
 <script lang="ts" setup>
+import { onMounted } from "vue";
+
 defineProps({
   openModal: {
     type: Boolean,
@@ -115,6 +117,10 @@ const toggleModal = () => {
   emit("closeModal");
 };
 const checkValidation = () => {};
+
+onMounted(() => {
+  console.log("mounted edit group");
+});
 </script>
 
 <style scoped>

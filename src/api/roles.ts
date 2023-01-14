@@ -1,28 +1,18 @@
-import useAxios from "./axios";
+import authApi from "./authApi";
+import type {
+  GenericResponse,
+} from './types';
 
-export default function useRolesApi() {
-  const { axiosGet, axiosPost, axiosPatch, axiosDelete } = useAxios();
+export const getRolesAPI = () => {
+  return authApi.get("/roles");
+}
 
-  //Role part
-  const getRoles = () => axiosGet("user/getRoles");
+export const createRoleAPI = async(role: Object) => {
+  console.log("role is ", role);
+  const response = await authApi.post<GenericResponse>("/role/createRole/", role);
+  return response.data;
+}
 
-  const createRoles = (credential: any) =>
-    axiosPost("user/createRole", credential);
-
-  // const updateRoles = (credential: any , roleId: string, id: string) =>
-  //   axiosPatch(`user/editRole/${id}/${roleId}`, credential);
-
-  // original part
-  const updateRoles = (roleId: string, credential: any) =>
-    axiosPatch(`user/editRole/${roleId}`, credential);
-
-
-  // const updateRoles = (id: string,  data: any) =>
-  //  axiosPatch(`/user/editRole/${id}`, data);
-
-  const deleteRoles = (roleId: string) =>
-    axiosDelete(`/user/deleteRole/${roleId}`);
-
-
-  return { getRoles, createRoles, updateRoles, deleteRoles };
+export const updateRoleAPI = (role: Object) => {
+  return authApi.patch("/role/editRole/", role);
 }

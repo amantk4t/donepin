@@ -63,7 +63,8 @@
               <span class="text-small">Actions</span>
             </div>
           </div>
-          <Member />
+          <LoadingShimmer v-for="i in 5" v-if="loading" />
+          <TeamMember v-else />
         </div>
       </div>
       <transition name="slide-fade">
@@ -125,13 +126,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted, watchEffect } from "vue";
 import AddMember from "@/components/teams/AddMember.vue";
 import Dropdown from "@/components/util/Dropdown.vue";
-import Member from "@/components/teams/Member.vue";
+import TeamMember from "@/components/teams/TeamMember.vue";
 import { useDataStore } from "@/stores/dataStore";
-import { getTeams, getRoles, getGroups } from "@/api/teamApi";
 import EditMember from "@/components/teams/EditMember.vue";
+import LoadingShimmer from "@/components/util/LoadingShimmer.vue";
+import type { Member, Team } from "@/api/types";
 
 const viewFilters = ref(
   localStorage.getItem("viewFilters") === "true" ? true : false
@@ -140,7 +142,9 @@ const viewFilters = ref(
 const addMemberModalShow = ref<boolean>(false);
 const editMemberModalShow = ref<boolean>(false);
 
-const teams = useDataStore().teams;
+const team = ref(useDataStore().team as Team);
+const teamMember = ref({} as Member);
+const loading = ref<boolean>(false);
 
 const roleOptions = ref([
   { name: "Owner", value: "owner" },
@@ -171,24 +175,10 @@ const toggleModal = (modalName: string) => {
   }
 };
 
-const getWorkSpace = () => {
-  getTeams("63c131cc0ace121673ad7f84").then((res) => {
-    console.log(res);
-    useDataStore().setTeams(res);
-    getRoles(res._id).then((res) => {
-      console.log(res);
-      useDataStore().setGroups(res);
-    });
-    getGroups(res._id).then((res) => {
-      console.log(res.data);
-      useDataStore().setRoles(res.data);
-    });
-  });
-  console.log("get workspace");
-};
-
 onMounted(async () => {
-  getWorkSpace();
-  console.log(teams);
+  loading.value = true;
+  const members = await useDataStore().fetchMembers();
+  console.log("Members: ", members);
+  loading.value = false;
 });
 </script>

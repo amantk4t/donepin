@@ -24,11 +24,23 @@
             name="Email"
             required="true"
             class="form-default w-full"
+            :class="{ 'focus:border-red-400': userFound == '0' }"
+            v-model="email"
           />
+          <p
+            v-if="userFound != '-1' || email !== ''"
+            class="text-green-400 mt-1 text-[12px]]"
+            :class="{ 'text-red-400': !userFound }"
+          >
+            {{
+              userFound == "1"
+                ? `${userFromSearch.firstName}  ${userFromSearch.lastName}`
+                : "No account found with this email address"
+            }}
+          </p>
           <p class="mt-1 text-mini">
             Type the Email address to add a new member in your team. If the
-            members does not have an account, please ask them to register
-            first.
+            members does not have an account, please ask them to register first.
           </p>
         </div>
         <div class="flex flex-col">
@@ -64,7 +76,7 @@
         <div class="flex flex-row gap-4">
           <div class="flex flex-col w-1/2">
             <span class="text-small">Working Time</span>
-            <Dropdown :id_label="workingTime[0]" :options="workingTime" />
+            <Dropdown :id_label="workingTime[0].name" :options="workingTime" />
           </div>
           <div class="flex flex-col w-1/2">
             <span class="text-small">Hours per Week</span>
@@ -79,7 +91,7 @@
         </div>
         <div class="flex flex-col">
           <span class="text-small">Working Days</span>
-          <Dropdown :id_label="workingDays[0]" :options="workingDays" />
+          <Dropdown :id_label="workingDays[0].name" :options="workingDays" />
         </div>
         <div class="flex flex-row gap-4">
           <div class="flex flex-col w-1/2">
@@ -109,7 +121,7 @@
           <div class="flex flex-col w-1/2">
             <span class="text-small">Vacation Reset Month</span>
             <Dropdown
-              :id_label="vacationResetMonth[0]"
+              :id_label="vacationResetMonth[0].name"
               :options="vacationResetMonth"
             />
             <p class="mt-1 text-mini">
@@ -132,8 +144,50 @@
 </template>
 
 <script lang="ts" setup>
-import { reactive, ref } from "vue";
 import Dropdown from "../util/Dropdown.vue";
+import authApi from "@/api/authApi";
+import type { IUser } from "@/api/types";
+import { ref, onMounted, watchEffect, onUnmounted } from "vue";
+
+const email = ref<string>("");
+const users = ref({} as IUser[]);
+
+const newMemberInfo = ref({
+  email: "",
+  group: "",
+  role: "",
+  status: "",
+  attendance: false,
+  workingTime: "",
+  hoursPerWeek: 0,
+  workingDays: "",
+  vacationDaysPerYear: 0,
+  vacationResetMonth: "",
+});
+
+const userFromSearch = ref({} as IUser);
+const userFound = ref<string>("-1");
+
+const isTyping = ref(false);
+
+const inviteNewMember = async () => {
+  // const response = await authApi.inviteNewMember(newMemberInfo.value);
+  // console.log(response);
+};
+
+const stop = watchEffect((onInvalidate) => {
+  if (email.value.length > 0) {
+    isTyping.value = true;
+    const showTypingStatus = setTimeout(() => {
+      console.log(email, "typing...");
+      isTyping.value = false;
+      checkValidation();
+    }, 2000);
+    onInvalidate(() => {
+      clearTimeout(showTypingStatus);
+    });
+  }
+});
 
 defineProps({
   openModal: {
@@ -146,7 +200,25 @@ const emit = defineEmits(["closeModal"]);
 const toggleModal = () => {
   emit("closeModal");
 };
-const checkValidation = () => {};
+
+const checkValidation = () => {
+  if (isTyping.value) {
+    return;
+  } else {
+    users.value.find((user) => {
+      if (user.email == email.value) {
+        console.log(`email ${user.email} is registered`);
+        userFound.value = "1";
+        userFromSearch.value = user;
+        return userFromSearch.value;
+      } else {
+        console.log(`email ${user.email} is not registered`);
+        userFromSearch.value = {} as IUser;
+        userFound.value = "0";
+      }
+    });
+  }
+};
 
 const roleOptions = ref([
   { name: "Owner", value: "owner" },
@@ -155,31 +227,35 @@ const roleOptions = ref([
   { name: "Finance", value: "finance" },
 ]);
 
-const workingTime = ref(["Full Time", "Part Time", "Freelancer"]);
+const workingTime = ref([
+  { name: "Full Time", value: "fulltime" },
+  { name: "Part Time", value: "parttime" },
+  { name: "Freelancer", value: "freelancer" },
+]);
 
 const workingDays = ref([
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
+  { name: "Monday", value: "monday" },
+  { name: "Tuesday", value: "tuesday" },
+  { name: "Wednesday", value: "wednesday" },
+  { name: "Thursday", value: "thursday" },
+  { name: "Friday", value: "friday" },
+  { name: "Saturday", value: "saturday" },
+  { name: "Sunday", value: "sunday" },
 ]);
 
 const vacationResetMonth = ref([
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
+  { name: "Jan", value: "january" },
+  { name: "Feb", value: "february" },
+  { name: "Mar", value: "march" },
+  { name: "Apr", value: "april" },
+  { name: "May", value: "may" },
+  { name: "Jun", value: "june" },
+  { name: "Jul", value: "july" },
+  { name: "Aug", value: "august" },
+  { name: "Sep", value: "september" },
+  { name: "Oct", value: "october" },
+  { name: "Nov", value: "november" },
+  { name: "Dec", value: "december" },
 ]);
 
 const groupOptions = ref([
@@ -193,6 +269,19 @@ const statusOptions = ref([
   { name: "Active", value: "active" },
   { name: "Disabled", value: "disabled" },
 ]);
+
+const updateResetMonth = (value: string) => {
+  console.log("Update reset month");
+  // newMemberInfo.value.vacationResetMonth = value;
+};
+
+onMounted(() => {
+  authApi.get("/user/getUsers").then((res) => {
+    console.log(res);
+    users.value = res.data;
+  });
+});
+onUnmounted(() => stop());
 </script>
 
 <style scoped>

@@ -1,70 +1,61 @@
 import { defineStore } from 'pinia';
 import { getMeFn } from "@/api/authApi";
 import type {Roles, Team, Group, Member, IUser} from '@/api/types';
-import { getTeams, getRoles, getGroups, getMembers } from "@/api/teamApi";
+import { getTeams, getRoles, getGroups, getMembers, getMemberById } from "@/api/teamApi";
 
 export const useDataStore = defineStore({
     id: 'dataStore',
     state: () => ({
+        user: {} as IUser,
         groups: [] as Group[],
         roles: [] as Roles[],
-        teams: [] as Team[],
+        team: {} as Team,
         members: [] as Member[],
-        isGroupLoading: false,
-        isRoleLoading: false,
-        isTeamLoading: false,
-        isMemberLoading: false,
-        workspaceId: "63c131cc0ace121673ad7f84",
-        teamId: "",
-        user: {} as IUser
+        teamId: "" as string,
     }),
     actions: {
-        // fetch data from api
+        async checkFromLocalStorage() {
+            const localStorageTeamId = localStorage.getItem("teamId");
+            if(this.teamId === "") {
+                if(localStorageTeamId) {
+                    this.teamId = localStorageTeamId;
+                }
+                else {
+                    await this.fetchTeam();
+                }
+            }
+        },
         async fetchUser() {
             this.user = (await getMeFn()).data;
+            return this.user;
         },
-        async fetchTeams() {
-            this.isTeamLoading = true;
-            return getTeams(this.workspaceId).then(({ data }) => {
-                this.setTeams(data);
-                this.isTeamLoading = false;
-            });
+        async fetchUserById(userId: string) {
+            // const user = (await getMeFn()).data;
+            // return user;
+        },
+        async fetchTeam() {
+            const team = await getTeams(await this.fetchUser());
+            localStorage.setItem("teamId", team.id);
         },
         async fetchGroups() {
-            this.isGroupLoading = true;
-            return getGroups(this.teamId).then(({ data }) => {
-                this.setGroups(data);
-                this.isGroupLoading = false;
-            });
+            this.checkFromLocalStorage()
+            const groups = await getGroups(this.teamId);
+            return groups.data;
         },
         async fetchRoles() {
-            this.isRoleLoading = true;
-            return getRoles(this.teamId).then(({ data }) => {
-                this.setRoles(data);
-                this.isRoleLoading = false;
-            });
+            this.checkFromLocalStorage()
+            const roles = await getRoles(this.teamId);
+            return roles;
         },
         async fetchMembers() {
-            this.isMemberLoading = true;
-            return getMembers(this.teamId).then(({ data }) => {
-                this.setMembers(data);
-                this.isMemberLoading = false;
-            });
+            this.checkFromLocalStorage()
+            const members = await getMembers(this.teamId);
+            return members;
         },
-
-        // set data
-        setTeams(teams: Team[]) {
-            this.teams = teams;
+        async fetchMembersById(teamId: string) {
+            const members = await getMemberById(teamId, this.user.id);
+            return members;
         },
-        setGroups(groups: Group[]) {
-            this.groups = groups;
-        },
-        setRoles(roles: Roles[]) {
-            this.roles = roles;
-        },
-        setMembers(members: Member[]) {
-            this.members = members;
-        }
     }
 });
 

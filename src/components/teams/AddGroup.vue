@@ -48,12 +48,18 @@
 </template>
 
 <script lang="ts" setup>
+import { ref } from "vue";
+import type { Member } from "@/api/types";
+
 defineProps({
   openModal: {
     type: Boolean,
     default: false,
   },
 });
+
+const groupName = ref("");
+const groupMembers = ref([] as Member[]);
 
 const emit = defineEmits(["closeModal"]);
 const toggleModal = () => {

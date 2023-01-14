@@ -21,12 +21,18 @@ export const getRoles = async (teamId: string) => {
     return response.data;
 }
 
-export const getTeams = async (workspaceId: string) => {
-    const response = await authApi.get(`/team/${workspaceId}`);
+export const getTeams = async (user: IUser) => {
+    console.log("Team Api user id ", user.id)
+    const response = await authApi.get(`/team/${user.id}`);
     return response.data;
 }
 
 export const getMembers = async (teamId: string) => {
+    const response = await authApi.get(`/team/${teamId}/member`);
+    return response.data;
+}
+
+export const getMemberById = async (teamId: string, userId: string) => {
     const response = await authApi.get(`/team/${teamId}/member`);
     return response.data;
 }
