@@ -23,8 +23,8 @@
               <div class="avatar-status-online"></div>
             </div>
             <div class="flex flex-col">
-              <span class="text-default-semibold">Kirby Mini</span>
-              <span class="text-small">kirby@tailand.com</span>
+              <span class="text-default-semibold">{{ member.name }}</span>
+              <span class="text-small">{{ member.email }}</span>
             </div>
           </div>
           <div class="flex items-center justify-end w-1/2">
@@ -33,145 +33,125 @@
         </div>
         <div class="flex flex-col">
           <span class="text-small">Group</span>
-          <select class="form-default w-full">
-            <option selected>Finance</option>
-            <option value="US">United States</option>
-            <option value="CA">Canada</option>
-            <option value="FR">France</option>
-            <option value="DE">Germany</option>
-          </select>
+          <Dropdown
+            @select-option="(option) => editedMemberInfo.groups.push(option)"
+            id_label="Select Group"
+            :options="groupOptions"
+          />
         </div>
         <div class="flex flex-row gap-4">
           <div class="flex flex-col w-1/2">
             <span class="text-small">Role</span>
-            <select class="form-default w-full">
-              <option selected>Employee</option>
-              <option value="US">United States</option>
-              <option value="CA">Canada</option>
-              <option value="FR">France</option>
-              <option value="DE">Germany</option>
-            </select>
+            <Dropdown
+              @select-option="
+                (option) => {
+                  editedMemberInfo.role = option._id;
+                  editedMemberInfo.teamId = option.teamId;
+                }
+              "
+              id_label="Select Role"
+              :options="roleOptions"
+            />
           </div>
           <div class="flex flex-col w-1/2">
             <span class="text-small">Status</span>
-            <select class="form-default w-full">
-              <option selected>Active</option>
-              <option value="US">United States</option>
-              <option value="CA">Canada</option>
-              <option value="FR">France</option>
-              <option value="DE">Germany</option>
-            </select>
+            <Dropdown
+              @select-option="(option) => (editedMemberInfo.status = option)"
+              :id_label="statusOptions[0].name"
+              :options="statusOptions"
+            />
           </div>
         </div>
         <div class="flex flex-row gap-4">
-          <div class="flex flex-row gap-2 items-center w-1/2">
+          <div class="flex flex-row gap-2 items-center w-full">
             <input
               type="checkbox"
-              aria-label="Email"
-              name="Email"
+              class="checkbox checkbox-success checkbox-xs rounded-none"
               required="true"
-              class="focus:ring-DPGREEN-500 focus:ring-inset ring-white"
-              style="width: 15px; height: 15px"
+              v-model="addAttendance"
             />
             <span class="text-default-light">Add Member to Attendance</span>
           </div>
         </div>
-        <div class="flex flex-row gap-4">
-          <div class="flex flex-col w-1/2">
-            <span class="text-small">Working Time</span>
-            <select class="form-default w-full">
-              <option selected>Full Time</option>
-              <option value="US">United States</option>
-              <option value="CA">Canada</option>
-              <option value="FR">France</option>
-              <option value="DE">Germany</option>
-            </select>
-          </div>
-          <div class="flex flex-col w-1/2">
-            <span class="text-small">Hours per Week</span>
-            <input
-              type="number"
-              aria-label="Email"
-              name="Email"
-              required="true"
-              class="form-default w-full"
-            />
-          </div>
-        </div>
-        <div class="flex flex-col">
-          <span class="text-small">Working Days</span>
-          <select class="form-default w-full">
-            <option selected>Monday, Tuesday, Wednesday</option>
-            <option value="US">United States</option>
-            <option value="CA">Canada</option>
-            <option value="FR">France</option>
-            <option value="DE">Germany</option>
-          </select>
-        </div>
-        <div class="flex flex-row gap-4">
-          <div class="flex flex-col w-1/2">
-            <span class="text-small">Vacation days per Year</span>
-            <input
-              type="number"
-              aria-label="Email"
-              name="Email"
-              required="true"
-              class="form-default w-full"
-            />
-            <div class="flex flex-row gap-4 mt-4">
-              <div class="flex flex-row gap-2 items-center w-full">
-                <input
-                  type="checkbox"
-                  aria-label="Email"
-                  name="Email"
-                  required="true"
-                  class="focus:ring-DPGREEN-500 focus:ring-inset ring-white"
-                  style="width: 15px; height: 15px"
-                /><span class="text-default-light"
-                  >Add Vacation Reset Month</span
-                >
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-col w-1/2">
-            <span class="text-small">Vacation Reset Month</span>
-            <select class="form-default w-full">
-              <option selected>January</option>
-              <option value="US">United States</option>
-              <option value="CA">Canada</option>
-              <option value="FR">France</option>
-              <option value="DE">Germany</option>
-            </select>
-            <p class="mt-1 text-mini">
-              The vacations left from last year will be lost automaticlly to the
-              choosen month.
-            </p>
-          </div>
-        </div>
+        <transition name="slide-up" appear>
+          <AttendanceForm v-if="addAttendance" />
+        </transition>
       </div>
       <div class="flex flex-row justify-between">
         <div class="button-cancel" @click="toggleModal">
           <span>Cancel</span>
         </div>
-        <div class="button-done" @click="toggleModal"><span>Done</span></div>
+        <div class="button-done" @click="editMember">
+          <span>Done</span>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-defineProps({
+import { ref, onMounted } from "vue";
+import { useDataStore } from "@/stores/dataStore";
+import Dropdown from "@/components/util/Dropdown.vue";
+import AttendanceForm from "@/components/teams/AttendanceForm.vue";
+
+const addAttendance = ref<boolean>(false);
+const roleOptions = ref([] as any);
+const groupOptions = ref([] as any);
+
+const props = defineProps({
   openModal: {
     type: Boolean,
     default: false,
   },
+  member: {
+    type: Object,
+    default: {},
+  },
+  user: {
+    type: Object,
+    default: {},
+  },
 });
 
-const emit = defineEmits(["closeModal"]);
+const editedMemberInfo = ref({
+  email: "",
+  groups: [] as any,
+  role: "" as any,
+  status: "",
+  teamId: "" as any,
+});
+
+const emit = defineEmits(["closeModal", "editMember"]);
 const toggleModal = () => {
   emit("closeModal");
 };
-const checkValidation = () => {};
+
+const editMember = async () => {
+  console.log("Edit member: ", editedMemberInfo.value);
+  // const response = await authApi.post("/team/add-member/", editedMemberInfo.value);
+  // console.log(response);
+  emit("editMember", editedMemberInfo.value);
+};
+
+const statusOptions = ref([
+  { name: "Active", value: "active" },
+  { name: "Disabled", value: "disabled" },
+]);
+
+onMounted(async () => {
+  console.log("Fetching users...");
+  groupOptions.value = await useDataStore().fetchGroups();
+  roleOptions.value = await useDataStore().fetchRoles();
+  console.log("member to be edited", props.member);
+  editedMemberInfo.value = {
+    email: props.member.email,
+    groups: props.member.groups,
+    role: props.member.role,
+    status: props.member.status,
+    teamId: props.member.teamId,
+  };
+});
 </script>
 
 <style scoped>

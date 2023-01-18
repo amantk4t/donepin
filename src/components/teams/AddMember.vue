@@ -25,7 +25,7 @@
             required="true"
             class="form-default w-full"
             :class="{ 'focus:border-red-400': userFound == '0' }"
-            v-model="email"
+            v-model="newMemberInfo.email"
           />
           <p
             v-if="userFound != '-1' || email !== ''"
@@ -45,97 +45,55 @@
         </div>
         <div class="flex flex-col">
           <span class="text-small">Group</span>
-          <Dropdown :id_label="groupOptions[0].name" :options="groupOptions" />
+          <Dropdown
+            @select-option="(option) => newMemberInfo.groups.push(option)"
+            id_label="Select Group"
+            :options="groupOptions"
+          />
         </div>
         <div class="flex flex-row gap-4">
           <div class="flex flex-col w-1/2">
             <span class="text-small">Role</span>
-            <Dropdown :id_label="roleOptions[0].name" :options="roleOptions" />
+            <Dropdown
+              @select-option="
+                (option) => {
+                  newMemberInfo.role = option._id;
+                  newMemberInfo.teamId = option.teamId;
+                }
+              "
+              id_label="Select Group"
+              :options="roleOptions"
+            />
           </div>
           <div class="flex flex-col w-1/2">
             <span class="text-small">Status</span>
             <Dropdown
+              @select-option="(option) => (newMemberInfo.status = option)"
               :id_label="statusOptions[0].name"
               :options="statusOptions"
             />
           </div>
         </div>
         <div class="flex flex-row gap-4">
-          <div class="flex flex-row gap-2 items-center w-1/2">
+          <div class="flex flex-row gap-2 items-center w-full">
             <input
               type="checkbox"
-              aria-label="Email"
-              name="Email"
+              class="checkbox checkbox-success checkbox-xs rounded-none"
               required="true"
-              class="focus:ring-DPGREEN-500 focus:ring-inset ring-white"
-              style="width: 15px; height: 15px"
+              v-model="addAttendance"
             />
             <span class="text-default-light">Add Member to Attendance</span>
           </div>
         </div>
-        <div class="flex flex-row gap-4">
-          <div class="flex flex-col w-1/2">
-            <span class="text-small">Working Time</span>
-            <Dropdown :id_label="workingTime[0].name" :options="workingTime" />
-          </div>
-          <div class="flex flex-col w-1/2">
-            <span class="text-small">Hours per Week</span>
-            <input
-              type="number"
-              aria-label="Email"
-              name="Email"
-              required="true"
-              class="form-default w-full"
-            />
-          </div>
-        </div>
-        <div class="flex flex-col">
-          <span class="text-small">Working Days</span>
-          <Dropdown :id_label="workingDays[0].name" :options="workingDays" />
-        </div>
-        <div class="flex flex-row gap-4">
-          <div class="flex flex-col w-1/2">
-            <span class="text-small">Vacation days per Year</span>
-            <input
-              type="number"
-              aria-label="Email"
-              name="Email"
-              required="true"
-              class="form-default w-full"
-            />
-            <div class="flex flex-row gap-4 mt-4">
-              <div class="flex flex-row gap-2 items-center w-full">
-                <input
-                  type="checkbox"
-                  aria-label="Email"
-                  name="Email"
-                  required="true"
-                  class="focus:ring-DPGREEN-500 focus:ring-inset ring-white"
-                  style="width: 15px; height: 15px"
-                /><span class="text-default-light"
-                  >Add Vacation Reset Month</span
-                >
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-col w-1/2">
-            <span class="text-small">Vacation Reset Month</span>
-            <Dropdown
-              :id_label="vacationResetMonth[0].name"
-              :options="vacationResetMonth"
-            />
-            <p class="mt-1 text-mini">
-              The vacations left from last year will be lost automaticlly to the
-              choosen month.
-            </p>
-          </div>
-        </div>
+        <transition name="slide-up" appear>
+          <AttendanceForm v-if="addAttendance" />
+        </transition>
       </div>
       <div class="flex flex-row justify-between">
         <div class="button-cancel" @click="toggleModal">
           <span>Cancel</span>
         </div>
-        <div class="button-done" @click="checkValidation">
+        <div class="button-done" @click="inviteNewMember">
           <span>Done</span>
         </div>
       </div>
@@ -146,23 +104,24 @@
 <script lang="ts" setup>
 import Dropdown from "../util/Dropdown.vue";
 import authApi from "@/api/authApi";
-import type { IUser } from "@/api/types";
+import type { Group, IUser, Roles } from "@/api/types";
 import { ref, onMounted, watchEffect, onUnmounted } from "vue";
+import { useDataStore } from "@/stores/dataStore";
+import AttendanceForm from "@/components/teams/AttendanceForm.vue";
+import { storeToRefs } from "pinia";
 
+const { adminEmail } = storeToRefs(useDataStore());
 const email = ref<string>("");
 const users = ref({} as IUser[]);
+const addAttendance = ref<boolean>(false);
 
 const newMemberInfo = ref({
   email: "",
-  group: "",
-  role: "",
+  groups: [] as any,
+  role: "" as any,
   status: "",
-  attendance: false,
-  workingTime: "",
-  hoursPerWeek: 0,
-  workingDays: "",
-  vacationDaysPerYear: 0,
-  vacationResetMonth: "",
+  teamId: "" as any,
+  senderEmail: "",
 });
 
 const userFromSearch = ref({} as IUser);
@@ -171,23 +130,40 @@ const userFound = ref<string>("-1");
 const isTyping = ref(false);
 
 const inviteNewMember = async () => {
-  // const response = await authApi.inviteNewMember(newMemberInfo.value);
-  // console.log(response);
+  console.log("Sender email", adminEmail.value);
+  newMemberInfo.value.senderEmail = adminEmail.value;
+  console.log("Invite member", newMemberInfo.value);
+  const response = await authApi.post("/team/add-member/", newMemberInfo.value);
+  console.log(response);
+  console.log("New user: ", newMemberInfo.value);
 };
 
 const stop = watchEffect((onInvalidate) => {
-  if (email.value.length > 0) {
+  if (newMemberInfo.value.email.length > 0) {
     isTyping.value = true;
     const showTypingStatus = setTimeout(() => {
-      console.log(email, "typing...");
       isTyping.value = false;
-      checkValidation();
+      checkEmail();
+      // useDataStore().checkValidation(newMemberInfo.value.email, isTyping.value);
     }, 2000);
     onInvalidate(() => {
       clearTimeout(showTypingStatus);
     });
   }
 });
+
+const checkEmail = () => {
+  const user = users.value.find(
+    (user) => user.email === newMemberInfo.value.email
+  );
+  if (user) {
+    userFound.value = "1";
+    userFromSearch.value = user;
+  } else {
+    userFound.value = "0";
+    userFromSearch.value = {} as IUser;
+  }
+};
 
 defineProps({
   openModal: {
@@ -201,85 +177,21 @@ const toggleModal = () => {
   emit("closeModal");
 };
 
-const checkValidation = () => {
-  if (isTyping.value) {
-    return;
-  } else {
-    users.value.find((user) => {
-      if (user.email == email.value) {
-        console.log(`email ${user.email} is registered`);
-        userFound.value = "1";
-        userFromSearch.value = user;
-        return userFromSearch.value;
-      } else {
-        console.log(`email ${user.email} is not registered`);
-        userFromSearch.value = {} as IUser;
-        userFound.value = "0";
-      }
-    });
-  }
-};
+const roleOptions = ref([] as any);
 
-const roleOptions = ref([
-  { name: "Owner", value: "owner" },
-  { name: "Developer", value: "developer" },
-  { name: "Manager", value: "manager" },
-  { name: "Finance", value: "finance" },
-]);
-
-const workingTime = ref([
-  { name: "Full Time", value: "fulltime" },
-  { name: "Part Time", value: "parttime" },
-  { name: "Freelancer", value: "freelancer" },
-]);
-
-const workingDays = ref([
-  { name: "Monday", value: "monday" },
-  { name: "Tuesday", value: "tuesday" },
-  { name: "Wednesday", value: "wednesday" },
-  { name: "Thursday", value: "thursday" },
-  { name: "Friday", value: "friday" },
-  { name: "Saturday", value: "saturday" },
-  { name: "Sunday", value: "sunday" },
-]);
-
-const vacationResetMonth = ref([
-  { name: "Jan", value: "january" },
-  { name: "Feb", value: "february" },
-  { name: "Mar", value: "march" },
-  { name: "Apr", value: "april" },
-  { name: "May", value: "may" },
-  { name: "Jun", value: "june" },
-  { name: "Jul", value: "july" },
-  { name: "Aug", value: "august" },
-  { name: "Sep", value: "september" },
-  { name: "Oct", value: "october" },
-  { name: "Nov", value: "november" },
-  { name: "Dec", value: "december" },
-]);
-
-const groupOptions = ref([
-  { name: "Design", value: "design" },
-  { name: "Web", value: "web" },
-  { name: "Finance", value: "finance" },
-  { name: "Manage", value: "manage" },
-]);
+const groupOptions = ref([] as any);
 
 const statusOptions = ref([
   { name: "Active", value: "active" },
   { name: "Disabled", value: "disabled" },
 ]);
 
-const updateResetMonth = (value: string) => {
-  console.log("Update reset month");
-  // newMemberInfo.value.vacationResetMonth = value;
-};
-
-onMounted(() => {
-  authApi.get("/user/getUsers").then((res) => {
-    console.log(res);
-    users.value = res.data;
-  });
+onMounted(async () => {
+  console.log("Fetching users...");
+  users.value = await useDataStore().fetchAllUsers();
+  groupOptions.value = await useDataStore().fetchGroups();
+  roleOptions.value = await useDataStore().fetchRoles();
+  console.log("users", users.value);
 });
 onUnmounted(() => stop());
 </script>

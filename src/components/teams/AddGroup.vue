@@ -17,20 +17,54 @@
           </div>
         </div>
         <div class="flex flex-col">
-          <span class="text-small">Role Name</span>
+          <span class="text-small">Group Name</span>
           <input
-            type="email"
-            aria-label="Email"
-            name="Email"
+            type="text"
             required="true"
             class="form-default w-full"
+            v-model="groupName"
           />
         </div>
         <div class="flex flex-col gap-4">
-          <span class="-mb-3 text-small">Current Members in this group</span>
-          <div class="flex flex-row gap-4">
-            <div class="button-small-add">
-              <a href="">+ Add Member</a>
+          <span class="-mb-3 text-small"
+            >Current Members in this group {{ userFound }}</span
+          >
+          <div v-for="member in teamMembers"></div>
+          <div class="flex flex-col">
+            <!-- <div>
+              <input
+                name="email"
+                type="email"
+                v-for="(form, index) in memberForms"
+                required="true"
+                :placeholder="`Email for Member ${index + 1}`"
+                class="form-default w-full my-1"
+                v-model="email"
+              />
+              <p
+                v-if="!userFound && email !== ''"
+                class="text-green-400 mt-1 text-[8px]]"
+                :class="{ 'text-red-400': !userFound }"
+              >
+                {{
+                  userFound
+                    ? `${userFromSearch.firstName}  ${userFromSearch.lastName}`
+                    : "No account found with this email address"
+                }}
+              </p>
+            </div>
+             -->
+            <Dropdown
+              id_label="Add members"
+              :options="members"
+              @select-option="(member) => (selectedMember = member)"
+            />
+            <div
+              class="mt-2 button-small-add cursor-pointer w-fit"
+              @click="addNewMember"
+              :disabled="!userFound"
+            >
+              <a>+ Add Member</a>
             </div>
           </div>
         </div>
@@ -39,7 +73,7 @@
         <div class="button-cancel" @click="toggleModal">
           <span>Cancel</span>
         </div>
-        <div class="button-done" @click="checkValidation">
+        <div class="button-done" @click="addGroup">
           <span>Done</span>
         </div>
       </div>
@@ -48,24 +82,92 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from "vue";
-import type { Member } from "@/api/types";
+import { ref, onMounted, onUnmounted } from "vue";
+import type { Group, IUser, Member } from "@/api/types";
+import { createGroup } from "@/api/group";
+import { useDataStore } from "@/stores/dataStore";
+import { createToast } from "mosha-vue-toastify";
+import type { PropType } from "vue";
+import Dropdown from "../util/Dropdown.vue";
 
-defineProps({
+const props = defineProps({
   openModal: {
     type: Boolean,
     default: false,
   },
+  members: {
+    type: Array as PropType<any[]>,
+    default: [],
+  },
 });
 
-const groupName = ref("");
-const groupMembers = ref([] as Member[]);
+const groupName = ref<string>("");
+const teamMembers = ref([] as IUser[]);
+const groupMembers = ref([
+  {
+    groupId: "" as string,
+    userId: "" as string,
+    group: {} as Group,
+    user: {} as IUser,
+  },
+] as any);
+const selectedMember = ref({} as IUser);
+const email = ref<string>("");
+const memberForms = ref([
+  {
+    email: "",
+  },
+] as any);
 
-const emit = defineEmits(["closeModal"]);
+const users = ref([] as IUser[]);
+const userFromSearch = ref({} as IUser);
+const userFound = ref<boolean>(false);
+
+const addNewMember = () => {
+  console.log("add new member: ", selectedMember.value);
+};
+
+const addMemberForm = () => {
+  if (memberForms.length == 1 && !userFound.value) return;
+  else if (memberForms[memberForms.length - 1].email == "") return;
+  else {
+    memberForms.value.push({
+      email: "",
+    });
+  }
+  userFound.value = false;
+  console.log("New member form added");
+};
+
+const addGroup = () => {
+  console.log(groupName.value);
+  console.log(groupMembers.value);
+  createGroup(
+    useDataStore().teamId,
+    groupName.value,
+    "active",
+    groupMembers.value
+  );
+  createToast(`Group ${groupName.value} created successfully`, {
+    type: "success",
+    position: "top-right",
+    timeout: 3000,
+  });
+  emit("fetchGroups");
+};
+
+const emit = defineEmits(["closeModal", "fetchGroups"]);
 const toggleModal = () => {
   emit("closeModal");
 };
-const checkValidation = () => {};
+
+onMounted(async () => {
+  users.value = await useDataStore().fetchAllUsers();
+  console.log("members", props.members);
+});
+onUnmounted(async () => {
+  stop();
+});
 </script>
 
 <style scoped>

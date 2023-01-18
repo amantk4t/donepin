@@ -78,4 +78,20 @@ onUnmounted(() => {
   border: 1px solid #555555aa;
   border-radius: 8px;
 }
+
+.slide-up-enter-active,
+.slide-up-leave-active {
+  @apply duration-500 ease-in-out transform transition;
+}
+
+.slide-up-enter-from,
+.slide-up-leave-to {
+  opacity: 0;
+  @apply translate-y-full;
+}
+
+.slide-up-leave-from,
+.slide-enter-to {
+  @apply translate-y-0 absolute;
+}
 </style>

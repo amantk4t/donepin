@@ -63,36 +63,56 @@
           <div class="flex flex-row items-center p-2 w-60">
             <div class="flex flex-col">
               <span class="text-default-semibold">{{ group.name }}</span>
-              <span class="text-small">9 Members</span>
+              <span class="text-small"
+                >{{ group.groupMemberId.length }} Members</span
+              >
             </div>
           </div>
           <div class="flex-wrap hidden items-center md:flex p-2 w-48">
             <div class="flex -space-x-1 overflow-hidden">
-              <div class="avatar-small bg-DPRED-500">QW</div>
-              <div class="avatar-small bg-DPRED-500">QW</div>
-              <div class="avatar-small bg-DPRED-500">QW</div>
-              <div class="avatar-small bg-DPRED-500">QW</div>
-              <div class="avatar-small bg-DPRED-500">QW</div>
+              <div
+                class="avatar-small bg-DPRED-500"
+                v-for="member in group.groupMemberId"
+              >
+                QW
+              </div>
               <div class="avatar-small bg-DPGREY-50">+4&nbsp;</div>
             </div>
           </div>
         </div>
 
-        <Edit />
+        <Modify
+          modal-id="deleteGroup"
+          @click="selectedGroup = group"
+          @toggle-edit="toggleModal('edit-group')"
+        />
       </div>
     </div>
   </div>
   <transition-group name="slide-fade">
     <!-- <NewMember /> -->
     <AddGroup
+      v-if="addGroupModalShow"
       :openModal="addGroupModalShow"
+      :members="teamMembers"
       @closeModal="toggleModal('add-group')"
     />
     <EditGroup
+      v-if="editGroupModalShow"
       :openModal="editGroupModalShow"
+      :group="selectedGroup"
+      :members="teamMembers"
+      @fetch-groups="fetchGroups"
       @closeModal="toggleModal('edit-group')"
     />
   </transition-group>
+  <Modal
+    button-msg="Delete"
+    msg="This action is irreversible!"
+    modal-id="deleteGroup"
+    :title="`Are you sure you want to delete role ${selectedGroup.name}?`"
+    @confirm="deleteGroup(selectedGroup.id)"
+  />
 </template>
 
 <script setup lang="ts">
@@ -100,14 +120,18 @@ import { ref, onMounted } from "vue";
 import AddGroup from "@/components/teams/AddGroup.vue";
 import EditGroup from "@/components/teams/EditGroup.vue";
 import { useDataStore } from "@/stores/dataStore";
-import Edit from "@/components/util/Modify.vue";
+import Modify from "@/components/util/Modify.vue";
+import Modal from "@/components/util/Modal.vue";
 import LoadingShimmer from "@/components/util/LoadingShimmer.vue";
-import type { Group } from "@/api/types";
+import type { Group, IUser } from "@/api/types";
+import { deleteGroupById } from "@/api/teamApi";
 
 const addGroupModalShow = ref<boolean>(false);
 const editGroupModalShow = ref<boolean>(false);
 const groups = ref([] as Group[]);
 const loading = ref<boolean>(false);
+const selectedGroup = ref({} as Group);
+const teamMembers = ref([] as IUser[]);
 
 const toggleModal = (modalName: string) => {
   if (modalName === "add-group") {
@@ -117,9 +141,34 @@ const toggleModal = (modalName: string) => {
   }
 };
 
-onMounted(async () => {
+const deleteGroup = (groupId: string) => {
+  console.log("delete group", groupId);
+  deleteGroupById(groupId);
+};
+
+const fetchGroups = async () => {
   loading.value = true;
   groups.value = await useDataStore().fetchGroups();
+  console.log(groups.value);
   loading.value = false;
+};
+
+onMounted(async () => {
+  fetchGroups();
+  const members = await useDataStore().fetchMembers();
+  console.log("Members: ", members);
+  const users = await useDataStore().fetchAllUsers();
+  console.log("Users: ", users);
+  // check each member and find user in users array
+  members.map((member: any) => {
+    console.log("Member: ", member);
+    let teamMember = users.find((user: IUser) => user.id === member.userId);
+    console.log("Team member: ", teamMember);
+    teamMember.status =
+      member.requestStatus === "pending" ? "pending" : member.status;
+    teamMember.role = member.role;
+    teamMember.isAdmin = member.isAdmin;
+    teamMembers.value.push(teamMember);
+  });
 });
 </script>

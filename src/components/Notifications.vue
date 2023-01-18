@@ -66,3 +66,16 @@
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+import { ref, onMounted } from "vue";
+import { useDataStore } from "@/stores/dataStore";
+import authApi, { getMeFn } from "@/api/authApi";
+
+onMounted(async () => {
+  const user = await getMeFn();
+  console.log(user);
+  const response = await authApi.get(`/notifications/${user.data.id}`);
+  console.log(response);
+});
+</script>

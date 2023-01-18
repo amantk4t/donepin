@@ -32,6 +32,7 @@
               <span>Add Member</span>
             </div>
           </div>
+          <button class="btn" @click="accept">Accept</button>
           <div class="hidden xl:flex flex-row gap-2 max-w-lg">
             <Dropdown id_label="Groups" :options="groupOptions" />
             <Dropdown id_label="Roles" :options="roleOptions" />
@@ -64,7 +65,18 @@
             </div>
           </div>
           <LoadingShimmer v-for="i in 5" v-if="loading" />
-          <TeamMember v-else />
+          <div v-for="member in teamMembers" v-else>
+            <TeamMember
+              :name="member.firstName + ' ' + member.lastName"
+              :email="member.email"
+              :status="member.status"
+              :role-id="member.role"
+              :id="member.id"
+              @modify-member="
+                (selected) => toggleModal('edit-member', selected)
+              "
+            />
+          </div>
         </div>
       </div>
       <transition name="slide-fade">
@@ -119,6 +131,8 @@
         <EditMember
           :openModal="editMemberModalShow"
           @closeModal="toggleModal('edit-member')"
+          :member="selectedMember"
+          :user="user"
         />
       </transition-group>
     </div>
@@ -126,14 +140,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watchEffect } from "vue";
+import { ref, onMounted } from "vue";
 import AddMember from "@/components/teams/AddMember.vue";
 import Dropdown from "@/components/util/Dropdown.vue";
 import TeamMember from "@/components/teams/TeamMember.vue";
 import { useDataStore } from "@/stores/dataStore";
 import EditMember from "@/components/teams/EditMember.vue";
 import LoadingShimmer from "@/components/util/LoadingShimmer.vue";
-import type { Member, Team } from "@/api/types";
+import type { Group, IUser, Member, Roles } from "@/api/types";
+import { acceptRequest } from "@/api/teamApi";
 
 const viewFilters = ref(
   localStorage.getItem("viewFilters") === "true" ? true : false
@@ -141,44 +156,64 @@ const viewFilters = ref(
 
 const addMemberModalShow = ref<boolean>(false);
 const editMemberModalShow = ref<boolean>(false);
+const selectedMember = ref({} as Member);
 
-const team = ref(useDataStore().team as Team);
-const teamMember = ref({} as Member);
+const teamMembers = ref([] as any[]);
 const loading = ref<boolean>(false);
 
-const roleOptions = ref([
-  { name: "Owner", value: "owner" },
-  { name: "Developer", value: "developer" },
-  { name: "Manager", value: "manager" },
-  { name: "Finance", value: "finance" },
-]);
+const roleOptions = ref([] as Roles[]);
 
-const groupOptions = ref([
-  { name: "Design", value: "design" },
-  { name: "Web", value: "web" },
-  { name: "Finance", value: "finance" },
-  { name: "Manage", value: "manage" },
-]);
+const groupOptions = ref([] as Group[]);
 
 const statusOptions = ref([
   { name: "Active", value: "active" },
   { name: "Disabled", value: "disabled" },
 ]);
 
-const toggleModal = (modalName: string) => {
+const toggleModal = (modalName: string, selected?: any) => {
   if (modalName === "add-member") {
     addMemberModalShow.value = !addMemberModalShow.value;
     console.log(addMemberModalShow.value);
   } else if (modalName === "edit-member") {
     editMemberModalShow.value = !editMemberModalShow.value;
+    console.log("Selected member: ", selected);
+    selectedMember.value = selected;
     console.log(editMemberModalShow.value);
   }
+};
+
+const user = teamMembers.value.find((member: IUser) => {
+  return member.id === useDataStore().user.id;
+});
+
+const accept = () => {
+  acceptRequest(teamMembers.value[0].id, teamMembers.value[0].userId).then(
+    (res) => {
+      console.log(res);
+    }
+  );
 };
 
 onMounted(async () => {
   loading.value = true;
   const members = await useDataStore().fetchMembers();
   console.log("Members: ", members);
+  const users = await useDataStore().fetchAllUsers();
+  console.log("Users: ", users);
+  // check each member and find user in users array
+  members.map((member: any) => {
+    console.log("Member: ", member);
+    let teamMember = users.find((user: IUser) => user.id === member.userId);
+    console.log("Team member: ", teamMember);
+    teamMember.status =
+      member.requestStatus === "pending" ? "pending" : member.status;
+    teamMember.role = member.role;
+    teamMember.isAdmin = member.isAdmin;
+    teamMember.userId = member.userId;
+    teamMembers.value.push(teamMember);
+  });
+
+  console.log("Members: ", teamMembers.value);
   loading.value = false;
 });
 </script>

@@ -5,7 +5,7 @@
       class="fixed inset-0 h-full w-full"
       @click="viewOptions = false"
     ></div>
-    <div class="h-10 bg-white flex shadow rounded items-center">
+    <div class="h-10 bg-white flex border rounded items-center">
       <input
         name="select"
         id="select"
@@ -15,7 +15,6 @@
         checked
       />
       <button
-        :class="{ invisible: typedSelection.length === 0 }"
         class="cursor-pointer outline-none focus:outline-none transition-all text-gray-300 hover:text-gray-600"
         @click="
           selected = '';
@@ -36,8 +35,8 @@
         </svg>
       </button>
       <label
-        @click="toggleOptions"
         class="cursor-pointer outline-none focus:outline-none transition-all text-gray-300 hover:text-gray-600"
+        @click="viewOptions = !viewOptions"
       >
         <svg
           :class="{ 'rotate-180': !viewOptions }"
@@ -60,14 +59,10 @@
     >
       <ul class="cursor-pointer group" v-for="option in options">
         <li
-          @click="
-            selected = option.value;
-            typedSelection = option.name;
-            viewOptions = false;
-          "
+          @click="makeSelection(option)"
           class="block p-2 border-transparent border-l-4 group-hover:bg-gray-100"
         >
-          {{ option.name }}
+          {{ option?.name }}{{ option?.email }}
         </li>
       </ul>
     </div>
@@ -75,12 +70,12 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from "vue";
+import { ref, onMounted } from "vue";
 
 const props = defineProps({
   options: {
     type: Array(Object),
-    default: [{ name: "N/A", value: "not available" }],
+    default: [{} as any],
   },
   id_label: {
     type: String,
@@ -92,15 +87,35 @@ const typedSelection = ref(""); // typed selection
 const selected = ref(props.id_label); // selected option
 const viewOptions = ref(false);
 
-const toggleOptions = () => {
-  viewOptions.value = !viewOptions.value;
-  console.log(viewOptions.value);
+const emit = defineEmits(["select-option"]);
+
+const makeSelection = (option: any) => {
+  // check if option is a string
+  if (option.value) {
+    selected.value = option.name;
+    typedSelection.value = option.name;
+    console.log("select-option", option.name.toLowerCase());
+    emit("select-option", option.name.toLowerCase());
+    viewOptions.value = !viewOptions.value;
+    return;
+  } else {
+    selected.value = option?.name || `${option?.firstName} ${option?.lastName}`;
+    typedSelection.value = option.name;
+    console.log("select-option", option);
+    emit("select-option", option);
+    viewOptions.value = !viewOptions.value;
+  }
 };
+
+onMounted(() => {
+  console.log("mounted");
+  console.log(props.options);
+});
 </script>
 
 <style scoped>
 input::placeholder {
-  @apply text-gray-400;
+  @apply text-gray-600;
 }
 
 div::-webkit-scrollbar-track {

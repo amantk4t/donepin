@@ -345,7 +345,10 @@ onMounted(async () => {
   console.log("Fetching user");
   await useDataStore().fetchUser();
   user.value = useDataStore().user;
+  const users = await useDataStore().fetchAllUsers();
+  console.log("Users", users);
   console.log("User", user.value);
+  useDataStore().setAdminEmail(user.value.email);
   initials.value = getInitials();
 });
 </script>

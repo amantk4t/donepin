@@ -146,6 +146,7 @@ import type { Member, Roles } from "@/api/types";
 import type { PropType } from "vue";
 import { useDataStore } from "@/stores/dataStore";
 import { ref, onMounted } from "vue";
+import { createToast } from "mosha-vue-toastify";
 import { updateRoleAPI } from "@/api/roles";
 
 const roleName = ref<string>("");
@@ -168,7 +169,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(["closeModal"]);
+const emit = defineEmits(["closeModal", "fetchRoles"]);
 const toggleModal = () => {
   emit("closeModal");
 };
@@ -186,15 +187,21 @@ const editRole = async () => {
     teamId: useDataStore().teamId,
   });
   console.log(response);
-  useDataStore().fetchRoles();
+  createToast(`Changes have been made successfully`, {
+    type: "success",
+    position: "top-right",
+    timeout: 3000,
+  });
+  emit("fetchRoles");
 };
 
 onMounted(async () => {
   console.log(props.role);
+  console.log(rolePermissions.value);
+  // const members = await useDataStore().fetchMembersById(props.role?.teamId);
+  // console.log(members);
   roleName.value = props.role?.name;
   rolePermissions.value = props.role;
-  const members = await useDataStore().fetchMembersById(props.role?.teamId);
-  console.log(members);
 });
 </script>
 

@@ -24,11 +24,12 @@
             name="Email"
             required="true"
             class="form-default w-full"
+            v-model="groupName"
           />
         </div>
         <div class="flex flex-col gap-4">
           <span class="-mb-3 text-small">Current Members in this group</span>
-          <div class="flex flex-row gap-4">
+          <div class="flex flex-row gap-4" v-for="member in groupMembers">
             <div class="flex flex-row gap-4 items-center w-1/2">
               <div class="avatar">
                 <span>JC</span>
@@ -44,51 +45,13 @@
             </div>
           </div>
           <div class="flex flex-row gap-4">
-            <div class="flex flex-row gap-4 items-center w-1/2">
-              <div class="avatar">
-                <span>JC</span>
-                <div class="avatar-status-online"></div>
-              </div>
-              <div class="flex flex-col">
-                <span class="text-default-semibold">Kirby Mini</span
-                ><span class="text-small">kirby@tailand.com</span>
-              </div>
-            </div>
-            <div class="flex items-center justify-end w-1/2">
-              <div class="button-small-remove">
-                <a href="">Remove</a>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-row gap-4">
-            <div class="flex flex-row gap-4 items-center w-1/2">
-              <div class="avatar">
-                <span>JC</span>
-                <div class="avatar-status-online"></div>
-              </div>
-              <div class="flex flex-col">
-                <span class="text-default-semibold">Kirby Mini</span
-                ><span class="text-small">kirby@tailand.com</span>
-              </div>
-            </div>
-            <div class="flex items-center justify-end w-1/2">
-              <div class="button-small-remove">
-                <a href="">Remove</a>
-              </div>
-            </div>
-          </div>
-          <div class="flex flex-row gap-4">
             <div class="button-small-add"><a href="">+ Add Member</a></div>
           </div>
           <div class="flex flex-col">
             <span class="text-small">Add Member in this Group</span>
-            <select class="form-default w-full">
-              <option selected></option>
-              <option value="US">United States</option>
-              <option value="CA">Canada</option>
-              <option value="FR">France</option>
-              <option value="DE">Germany</option>
-            </select>
+            <Dropdown
+              :options="[{ label: 'Kirby Mini', value: 'kirby mini' }]"
+            />
           </div>
         </div>
       </div>
@@ -96,30 +59,56 @@
         <div class="button-cancel" @click="toggleModal">
           <span>Cancel</span>
         </div>
-        <div class="button-done" @click="toggleModal"><span>Done</span></div>
+        <div class="button-done" @click="updateGroup"><span>Done</span></div>
       </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { onMounted } from "vue";
+import type { Group, Member } from "@/api/types";
+import { ref, onMounted } from "vue";
+import type { PropType } from "vue";
+import { editGroup } from "@/api/group";
+import { useDataStore } from "@/stores/dataStore";
+import Dropdown from "../util/Dropdown.vue";
 
-defineProps({
+const props = defineProps({
   openModal: {
     type: Boolean,
     default: false,
   },
+  group: {
+    type: Object as PropType<Group>,
+    default: {},
+  },
 });
 
-const emit = defineEmits(["closeModal"]);
+const group = ref(props.group || ({} as Group));
+const { name, groupMemberId } = group.value;
+
+const groupName = ref(name);
+const groupMembers = ref(groupMemberId as Member[]);
+
+const emit = defineEmits(["closeModal", "fetchGroups"]);
 const toggleModal = () => {
   emit("closeModal");
 };
-const checkValidation = () => {};
+
+const updateGroup = () => {
+  editGroup(useDataStore().user, {
+    ...group.value,
+    name: groupName.value,
+    groupMemberId: groupMembers.value,
+  }).then((res) => {
+    console.log(res);
+  });
+  emit("fetchGroups");
+};
 
 onMounted(() => {
   console.log("mounted edit group");
+  console.log(props.group);
 });
 </script>
 

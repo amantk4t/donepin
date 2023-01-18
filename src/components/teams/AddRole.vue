@@ -130,6 +130,7 @@
 import { ref } from "vue";
 import { createRoleAPI } from "@/api/roles";
 import { useDataStore } from "@/stores/dataStore";
+import { createToast } from "mosha-vue-toastify";
 
 const props = defineProps({
   openModal: {
@@ -161,10 +162,22 @@ const createRole = async () => {
     teamId: props.teamId,
   });
   console.log(response);
-  useDataStore().fetchRoles();
+  createToast(`Role ${roleName.value} created successfully`, {
+    type: "success",
+    position: "top-right",
+    timeout: 3000,
+  });
+  roleName.value = "";
+  rolePermissions.value = {
+    team: { access: true, manage: false },
+    attendance: { access: false, manage: false },
+    work: { access: false, manage: false },
+    finance: { access: false, manage: false },
+  };
+  emit("fetchRoles");
 };
 
-const emit = defineEmits(["closeModal"]);
+const emit = defineEmits(["closeModal", "fetchRoles"]);
 const toggleModal = () => {
   emit("closeModal");
 };

@@ -23,17 +23,6 @@ authApi.defaults.headers.common['Access-Control-Allow-Origin'] = '*';
 authApi.defaults.headers.common['Authorization'] = `Bearer ${token}`
 
 
-// // Request interceptors
-// authApi.interceptors.request.use(
-//   (config: AxiosRequestConfig) => {
-//     authApi.defaults.headers.common['Authorization'] = `Bearer ${token}`
-//     return config;
-//   },
-//   (error: any) => {
-//     Promise.reject(error);
-//   }
-// );
-
 // Response interceptors
 authApi.interceptors.response.use(
   (response) => {
@@ -97,5 +86,10 @@ export const getMeFn = async () => {
   const response = await authApi.get<IUserResponse>('/user/getProfile');
   return response.data;
 };
+
+export const getUsers = async () => {
+  const response =  await authApi.get<IUserResponse[]>("/user/getUsers")
+  return response.data;
+}
 
 export default authApi;

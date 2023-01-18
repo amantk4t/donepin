@@ -76,8 +76,10 @@
           </div>
         </div>
         <Modify
+          @toggleEdit="toggleModal('edit-role', role)"
+          @toggleDelete="fetchRoles"
           @click="selectedRole = role"
-          @toggleEdit="editRoleModalShow = true"
+          modal-id="delete-role"
           v-if="role.name !== 'Admin'"
         />
         <p class="text-gray-400" v-else>
@@ -87,19 +89,29 @@
     </div>
   </div>
   <transition name="slide-fade" appear>
-    <!-- <NewMember /> -->
     <AddRole
-      :openModal="addRoleModalShow"
+      :openModal="showAddRole"
       :team-id="teamId"
+      @fetch-roles="fetchRoles"
       @closeModal="toggleModal('add-role')"
     />
   </transition>
   <div>
     <EditRole
-      v-if="editRoleModalShow"
+      v-if="showEditRole"
       :role="selectedRole"
-      :openModal="editRoleModalShow"
+      :openModal="showEditRole"
+      @fetch-roles="fetchRoles"
       @closeModal="toggleModal('edit-role')"
+    />
+  </div>
+  <div>
+    <Modal
+      button-msg="Delete"
+      msg="This action is irreversible!"
+      modal-id="delete-role"
+      :title="`Are you sure you want to delete role ${selectedRole}?`"
+      @confirm="deleteRole"
     />
   </div>
 </template>
@@ -109,33 +121,63 @@ import { ref, onMounted } from "vue";
 import AddRole from "@/components/teams/AddRole.vue";
 import EditRole from "@/components/teams/EditRole.vue";
 import { useDataStore } from "@/stores/dataStore";
+import { createToast } from "mosha-vue-toastify";
 import Modify from "@/components/util/Modify.vue";
+import Modal from "@/components/util/Modal.vue";
 import LoadingShimmer from "@/components/util/LoadingShimmer.vue";
 import type { Roles } from "@/api/types";
+import { deleteRoleById } from "@/api/teamApi";
 
 const roles = ref([] as Roles[]);
 const teamId = ref();
 const selectedRole = ref({} as Roles);
 const loading = ref<boolean>(false);
 
-const addRoleModalShow = ref<boolean>(false);
-const editRoleModalShow = ref<boolean>(false);
+const showAddRole = ref<boolean>(false);
+const showEditRole = ref<boolean>(false);
 
-const toggleModal = (modalName: string) => {
+const toggleModal = (modalName: string, selected?: any) => {
   if (modalName === "add-role") {
-    addRoleModalShow.value = !addRoleModalShow.value;
-    console.log(addRoleModalShow.value);
+    showAddRole.value = !showAddRole.value;
   } else if (modalName === "edit-role") {
-    editRoleModalShow.value = !editRoleModalShow.value;
-    console.log(editRoleModalShow.value);
+    selectedRole.value = selected;
+    console.log("Selected role ", selectedRole.value);
+    showEditRole.value = !showEditRole.value;
   }
 };
 
-onMounted(async () => {
+const fetchRoles = async () => {
   loading.value = true;
   roles.value = await useDataStore().fetchRoles();
   console.log(roles.value);
   teamId.value = useDataStore().teamId;
   loading.value = false;
+};
+
+const fetchMembersInRole = () => {
+  console.log("Fetch members in role");
+};
+
+const deleteRole = async () => {
+  console.log("Delete role, ", selectedRole.value._id);
+  const response = await deleteRoleById(selectedRole.value._id);
+  console.log(response);
+  if (response.status === 200) {
+    createToast(response.data.message, {
+      position: "bottom-right",
+      type: "success",
+    });
+  } else {
+    createToast("response.data.error", {
+      position: "bottom-right",
+      type: "danger",
+    });
+  }
+
+  fetchRoles();
+};
+
+onMounted(async () => {
+  fetchRoles();
 });
 </script>

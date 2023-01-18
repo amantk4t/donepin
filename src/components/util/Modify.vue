@@ -25,16 +25,18 @@
         >
           <img src="@/assets/images/icon-edit.svg" class="mr-2" />Edit
         </button>
-        <button
-          class="capitalize flex flex-row hover:bg-DPGREY-50 hover:bg-opacity-20 hover:duration-200 hover:flex-row items-center px-4 py-3 text-xs w-full"
-          target="_pg_blank"
-          @click="deleteProp"
-        >
-          <img
-            src="@/assets/images/icon-delete.svg"
-            class="mr-2"
-            style="width: 12px; height: 20px"
-          />Delete
+        <button class="w-full" target="_pg_blank" @click="deleteProp">
+          <label
+            class="cursor-pointer capitalize flex flex-row hover:bg-DPGREY-50 hover:bg-opacity-20 hover:duration-200 hover:flex-row items-center px-4 py-3 text-xs w-full"
+            :for="modalId"
+          >
+            <img
+              src="@/assets/images/icon-delete.svg"
+              class="mr-2"
+              style="width: 12px; height: 20px"
+            />
+            Delete
+          </label>
         </button>
       </div>
     </div>
@@ -46,8 +48,10 @@ import { ref } from "vue";
 const dropdownOpen = ref<boolean>(false);
 
 const props = defineProps({
-  editProp: Function,
-  deleteProp: Function,
+  modalId: {
+    type: String,
+    required: true,
+  },
 });
 
 const emit = defineEmits(["toggleEdit", "toggleDelete"]);
