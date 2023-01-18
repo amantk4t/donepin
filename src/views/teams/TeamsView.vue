@@ -32,7 +32,7 @@
               <span>Add Member</span>
             </div>
           </div>
-          <button class="btn" @click="accept">Accept</button>
+          <!-- <button class="btn" @click="accept">Accept</button> -->
           <div class="hidden xl:flex flex-row gap-2 max-w-lg">
             <Dropdown id_label="Groups" :options="groupOptions" />
             <Dropdown id_label="Roles" :options="roleOptions" />
@@ -72,6 +72,7 @@
               :status="member.status"
               :role-id="member.role"
               :id="member.id"
+              @fetchMembers="fetchMembers"
               @modify-member="
                 (selected) => toggleModal('edit-member', selected)
               "
@@ -131,6 +132,7 @@
         <EditMember
           :openModal="editMemberModalShow"
           @closeModal="toggleModal('edit-member')"
+          @fetchMembers="fetchMembers"
           :member="selectedMember"
           :user="user"
         />
@@ -186,7 +188,11 @@ const user = teamMembers.value.find((member: IUser) => {
   return member.id === useDataStore().user.id;
 });
 
-const accept = () => {
+const accept = async () => {
+  const members = await useDataStore().fetchMembers();
+  console.log("user", teamMembers.value);
+  console.log("teamid: ", members[0].id);
+  console.log("userid: ", teamMembers.value[0].userId);
   acceptRequest(teamMembers.value[0].id, teamMembers.value[0].userId).then(
     (res) => {
       console.log(res);
@@ -194,7 +200,7 @@ const accept = () => {
   );
 };
 
-onMounted(async () => {
+const fetchMembers = async () => {
   loading.value = true;
   const members = await useDataStore().fetchMembers();
   console.log("Members: ", members);
@@ -215,5 +221,9 @@ onMounted(async () => {
 
   console.log("Members: ", teamMembers.value);
   loading.value = false;
+};
+
+onMounted(async () => {
+  await fetchMembers();
 });
 </script>

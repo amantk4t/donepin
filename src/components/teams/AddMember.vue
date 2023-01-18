@@ -109,6 +109,7 @@ import { ref, onMounted, watchEffect, onUnmounted } from "vue";
 import { useDataStore } from "@/stores/dataStore";
 import AttendanceForm from "@/components/teams/AttendanceForm.vue";
 import { storeToRefs } from "pinia";
+import { createToast } from "mosha-vue-toastify";
 
 const { adminEmail } = storeToRefs(useDataStore());
 const email = ref<string>("");
@@ -136,6 +137,12 @@ const inviteNewMember = async () => {
   const response = await authApi.post("/team/add-member/", newMemberInfo.value);
   console.log(response);
   console.log("New user: ", newMemberInfo.value);
+  emit("fetchMembers");
+  createToast("Member invitation sent successfully!", {
+    type: "success",
+    position: "top-right",
+    timeout: 3000,
+  });
 };
 
 const stop = watchEffect((onInvalidate) => {
@@ -172,7 +179,7 @@ defineProps({
   },
 });
 
-const emit = defineEmits(["closeModal"]);
+const emit = defineEmits(["closeModal", "fetchMembers"]);
 const toggleModal = () => {
   emit("closeModal");
 };

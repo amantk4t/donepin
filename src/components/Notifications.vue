@@ -75,7 +75,10 @@ import authApi, { getMeFn } from "@/api/authApi";
 onMounted(async () => {
   const user = await getMeFn();
   console.log(user);
-  const response = await authApi.get(`/notifications/${user.data.id}`);
+  const userId = user.data.id;
+  const response = await authApi.get(
+    `/notifications/getNotifications/${userId}`
+  );
   console.log(response);
 });
 </script>
