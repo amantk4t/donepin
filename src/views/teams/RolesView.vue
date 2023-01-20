@@ -53,7 +53,7 @@
       <LoadingShimmer v-for="i in 3" v-if="loading" />
       <div
         class="table-row-body items-center"
-        v-for="role in roles"
+        v-for="(role, index) in roleMembers"
         :key="role.id"
         v-else
       >
@@ -61,17 +61,26 @@
           <div class="flex flex-row items-center p-2 w-60">
             <div class="flex flex-col">
               <span class="text-default-semibold">{{ role.name }}</span>
-              <span class="text-small">9 Members</span>
+              <span class="text-small"
+                >{{ role.members?.length | 0 }} Members</span
+              >
             </div>
           </div>
           <div class="flex-wrap hidden items-center md:flex p-2 w-48">
             <div class="flex -space-x-1 overflow-hidden">
-              <div class="avatar-small bg-DPRED-500">QW</div>
-              <div class="avatar-small bg-DPRED-500">QW</div>
-              <div class="avatar-small bg-DPRED-500">QW</div>
-              <div class="avatar-small bg-DPRED-500">QW</div>
-              <div class="avatar-small bg-DPRED-500">QW</div>
-              <div class="avatar-small bg-DPGREY-50">+4&nbsp;</div>
+              <div
+                class="avatar-small bg-DPRED-500"
+                v-if="role.members"
+                v-for="member in role.members"
+              >
+                {{ useDataStore().getInitials(member.name) }}
+              </div>
+              <div
+                class="avatar-small bg-DPGREY-50"
+                v-if="role.members?.length > 5"
+              >
+                +{{ roleMembers?.length - 5 }}&nbsp;
+              </div>
             </div>
           </div>
         </div>
@@ -125,7 +134,7 @@ import { createToast } from "mosha-vue-toastify";
 import Modify from "@/components/util/Modify.vue";
 import Modal from "@/components/util/Modal.vue";
 import LoadingShimmer from "@/components/util/LoadingShimmer.vue";
-import type { Roles } from "@/api/types";
+import type { Roles, IUser } from "@/api/types";
 import { deleteRoleById } from "@/api/teamApi";
 
 const roles = ref([] as Roles[]);
@@ -150,12 +159,49 @@ const fetchRoles = async () => {
   loading.value = true;
   roles.value = await useDataStore().fetchRoles();
   console.log(roles.value);
+  await getRoleParticipants();
   teamId.value = useDataStore().teamId;
   loading.value = false;
 };
 
+const roleMembers = ref([] as any[]);
 const fetchMembersInRole = () => {
   console.log("Fetch members in role");
+};
+
+const getRoleParticipants = async () => {
+  const teamMembers = await useDataStore().fetchMembers();
+  const users = await useDataStore().fetchAllUsers();
+  console.log("Team members: ", teamMembers);
+  console.log("roles ", roles.value);
+  roleMembers.value = [];
+  let count = -1;
+  roles.value.forEach((role) => {
+    count += 1;
+    teamMembers.forEach((member: any) => {
+      if (member.role.name === role.name) {
+        const memberInfo = users.find(
+          (user: IUser) => user.id === member.userId
+        );
+        console.log("Member info", memberInfo);
+        roleMembers.value.push({
+          ...role,
+          count,
+          members: [
+            {
+              id: memberInfo.id,
+              name: memberInfo.firstName + " " + memberInfo.lastName,
+              email: memberInfo.email,
+              avatar: memberInfo.image,
+            },
+          ],
+        });
+      } else {
+        roleMembers.value.push({ ...role });
+      }
+    });
+  });
+  console.log("Role members: ", roleMembers.value);
 };
 
 const deleteRole = async () => {

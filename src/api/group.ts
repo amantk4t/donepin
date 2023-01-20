@@ -52,7 +52,7 @@ export const createGroup = async (
   teamId: string,
   name: string,
   status: string,
-  members: []
+  members: Array<Object>
 ) => {
   const response = await authApi.post("/group/createGroup", {
     teamId,

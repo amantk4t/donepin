@@ -26,34 +26,25 @@
           />
         </div>
         <div class="flex flex-col gap-4">
-          <span class="-mb-3 text-small"
-            >Current Members in this group {{ userFound }}</span
+          <span class="-mb-3 text-small" v-if="groupMembers.length != 0"
+            >New Members list</span
           >
-          <div v-for="member in teamMembers"></div>
-          <div class="flex flex-col">
-            <!-- <div>
-              <input
-                name="email"
-                type="email"
-                v-for="(form, index) in memberForms"
-                required="true"
-                :placeholder="`Email for Member ${index + 1}`"
-                class="form-default w-full my-1"
-                v-model="email"
-              />
-              <p
-                v-if="!userFound && email !== ''"
-                class="text-green-400 mt-1 text-[8px]]"
-                :class="{ 'text-red-400': !userFound }"
-              >
-                {{
-                  userFound
-                    ? `${userFromSearch.firstName}  ${userFromSearch.lastName}`
-                    : "No account found with this email address"
-                }}
-              </p>
+          <div class="flex flex-row gap-4" v-for="member in groupMembers">
+            <div class="flex flex-row gap-4 items-center w-1/2">
+              <div class="avatar">
+                <span>{{
+                  useDataStore().getInitial(member.firstName, member.lastName)
+                }}</span>
+                <div class="avatar-status-online"></div>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-default-semibold"
+                  >{{ member.firstName }} {{ member.lastName }}</span
+                ><span class="text-small">{{ member.email }}</span>
+              </div>
             </div>
-             -->
+          </div>
+          <div class="flex flex-col">
             <Dropdown
               id_label="Add members"
               :options="members"
@@ -62,7 +53,6 @@
             <div
               class="mt-2 button-small-add cursor-pointer w-fit"
               @click="addNewMember"
-              :disabled="!userFound"
             >
               <a>+ Add Member</a>
             </div>
@@ -73,9 +63,16 @@
         <div class="button-cancel" @click="toggleModal">
           <span>Cancel</span>
         </div>
-        <div class="button-done" @click="addGroup">
+        <button
+          class="button-done"
+          :class="{
+            'button-disabled': groupName === '',
+          }"
+          @click="addGroup"
+          :disabled="groupName === ''"
+        >
           <span>Done</span>
-        </div>
+        </button>
       </div>
     </div>
   </div>
@@ -83,7 +80,7 @@
 
 <script lang="ts" setup>
 import { ref, onMounted, onUnmounted } from "vue";
-import type { Group, IUser, Member } from "@/api/types";
+import type { IUser } from "@/api/types";
 import { createGroup } from "@/api/group";
 import { useDataStore } from "@/stores/dataStore";
 import { createToast } from "mosha-vue-toastify";
@@ -102,57 +99,39 @@ const props = defineProps({
 });
 
 const groupName = ref<string>("");
-const teamMembers = ref([] as IUser[]);
-const groupMembers = ref([
-  {
-    groupId: "" as string,
-    userId: "" as string,
-    group: {} as Group,
-    user: {} as IUser,
-  },
-] as any);
-const selectedMember = ref({} as IUser);
-const email = ref<string>("");
-const memberForms = ref([
-  {
-    email: "",
-  },
-] as any);
+const groupMembers = ref([] as any[]);
+const groupMembersId = ref([] as any);
+const selectedMember = ref({} as any);
 
 const users = ref([] as IUser[]);
-const userFromSearch = ref({} as IUser);
-const userFound = ref<boolean>(false);
 
-const addNewMember = () => {
-  console.log("add new member: ", selectedMember.value);
-};
-
-const addMemberForm = () => {
-  if (memberForms.length == 1 && !userFound.value) return;
-  else if (memberForms[memberForms.length - 1].email == "") return;
-  else {
-    memberForms.value.push({
-      email: "",
-    });
+const addNewMember = async () => {
+  if (
+    selectedMember.value.memberId &&
+    !groupMembersId.value.includes(selectedMember.value.memberId)
+  ) {
+    groupMembersId.value.push(selectedMember.value);
+    groupMembers.value.push(selectedMember.value);
   }
-  userFound.value = false;
-  console.log("New member form added");
 };
 
 const addGroup = () => {
   console.log(groupName.value);
-  console.log(groupMembers.value);
+  console.log(groupMembersId.value);
   createGroup(
     useDataStore().teamId,
     groupName.value,
     "active",
-    groupMembers.value
+    groupMembersId.value
   );
-  createToast(`Group ${groupName.value} created successfully`, {
-    type: "success",
-    position: "top-right",
-    timeout: 3000,
-  });
+  createToast(
+    `Group ${groupName.value} created successfully with ${groupMembers.value.length} members`,
+    {
+      type: "success",
+      position: "top-right",
+      timeout: 3000,
+    }
+  );
   emit("fetchGroups");
 };
 

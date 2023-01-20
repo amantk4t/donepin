@@ -107,10 +107,7 @@ const makeSelection = (option: any) => {
   }
 };
 
-onMounted(() => {
-  console.log("mounted");
-  console.log(props.options);
-});
+onMounted(() => {});
 </script>
 
 <style scoped>

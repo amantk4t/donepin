@@ -57,7 +57,7 @@
             <Dropdown
               @select-option="
                 (option) => {
-                  newMemberInfo.role = option._id;
+                  newMemberInfo.roleId = option._id;
                   newMemberInfo.teamId = option.teamId;
                 }
               "
@@ -119,7 +119,7 @@ const addAttendance = ref<boolean>(false);
 const newMemberInfo = ref({
   email: "",
   groups: [] as any,
-  role: "" as any,
+  roleId: "" as any,
   status: "",
   teamId: "" as any,
   senderEmail: "",

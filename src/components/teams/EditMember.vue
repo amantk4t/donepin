@@ -19,7 +19,7 @@
         <div class="flex flex-row gap-4">
           <div class="flex flex-row gap-4 items-center w-1/2">
             <div class="avatar">
-              <span>JC</span>
+              <span>{{ useDataStore().getInitials(member.name) }}</span>
               <div class="avatar-status-online"></div>
             </div>
             <div class="flex flex-col">
@@ -98,6 +98,7 @@ import AttendanceForm from "@/components/teams/AttendanceForm.vue";
 const addAttendance = ref<boolean>(false);
 const roleOptions = ref([] as any);
 const groupOptions = ref([] as any);
+const initials = ref("");
 
 const props = defineProps({
   openModal: {
@@ -151,6 +152,8 @@ onMounted(async () => {
     status: props.member.status,
     teamId: props.member.teamId,
   };
+  initials.value = useDataStore().getInitials(props.member.name);
+  console.log(initials.value);
 });
 </script>
 

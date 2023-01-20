@@ -41,11 +41,11 @@ export const getGroups = async (teamId: String) => {
   return response.data;
 };
 
-export const removeMember = async (userId: string, teamId: string) => {
+export const removeMember = async (memberId: string, teamId: string) => {
   console.log("team id ", teamId);
-  console.log("user id ", userId);
+  console.log("member id ", memberId);
   const response = await authApi.delete(
-    `/team/${teamId}/delete-member/${userId}`
+    `/team/${teamId}/delete-member/${memberId}`
   );
   return response.data;
 };
@@ -60,16 +60,43 @@ export const deleteGroupById = async (id: string) => {
   return response;
 };
 
-export const acceptRequest = async (teamId: string, userId: string) => {
+export const acceptRequest = async (
+  teamId: string,
+  userId: string,
+  messageId: string
+) => {
   const response = await authApi.patch(`/team/accept-request/${teamId}`, {
     userId,
+    messageId,
   });
   return response;
 };
 
-export const declineRequest = async (teamId: string, userId: string) => {
-  const reponse = await authApi.patch(`/team/decline-request/${teamId}`, {
+export const declineRequest = async (
+  teamId: string,
+  userId: string,
+  messageId: string
+) => {
+  const reponse = await authApi.patch(`/team/${teamId}/decline-request/`, {
     userId,
+    messageId,
   });
   return reponse;
+};
+
+export const addGroupMember = async (
+  groupId: string,
+  groupMemberId: number
+) => {
+  const response = await authApi.patch(`/group/addGroupMember/${groupId}`, {
+    groupMemberId: groupMemberId,
+  });
+  return response;
+};
+
+export const removeGroupMember = async (_id: string, groupMemberId: number) => {
+  const response = await authApi.patch(`/group/removeGroupMember/${_id}`, {
+    groupMemberId: groupMemberId,
+  });
+  return response;
 };

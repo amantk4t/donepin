@@ -292,13 +292,13 @@ import Notifications from "@/components/Notifications.vue";
 import { useDataStore } from "@/stores/dataStore";
 
 const user = ref({} as IUser);
-const initials = ref("SS");
 const route = useRoute();
 const projectToggle = ref(false);
 const notificationToggle = ref(false);
 const searchToggle = ref(false);
 const faqToggle = ref(false);
 const profileToggle = ref(false);
+const initials = ref("");
 
 const emit = defineEmits(["openMenu"]);
 
@@ -312,12 +312,6 @@ const props = defineProps({
 const openMenu = () => {
   console.log("Open", props.showMenu);
   emit("openMenu");
-};
-
-const getInitials = () => {
-  return (
-    user.value.firstName.charAt(0) + user.value.lastName.charAt(0)
-  ).toUpperCase();
 };
 
 const showProject = () => {
@@ -339,16 +333,23 @@ const showProfile = () => {
 const logout = () => {
   localStorage.clear();
   router.push("/");
+  location.reload();
 };
 
 onMounted(async () => {
   console.log("Fetching user");
-  await useDataStore().fetchUser();
-  user.value = useDataStore().user;
+  useDataStore()
+    .fetchUser()
+    .then(() => {
+      user.value = useDataStore().user;
+      console.log("User", user.value);
+      useDataStore().setAdminEmail(user.value.email);
+      initials.value = useDataStore().getInitial(
+        user.value.firstName,
+        user.value.lastName
+      );
+    });
   const users = await useDataStore().fetchAllUsers();
   console.log("Users", users);
-  console.log("User", user.value);
-  useDataStore().setAdminEmail(user.value.email);
-  initials.value = getInitials();
 });
 </script>

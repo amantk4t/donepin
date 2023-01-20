@@ -70,9 +70,9 @@
               :name="member.firstName + ' ' + member.lastName"
               :email="member.email"
               :status="member.status"
-              :role-id="member.role"
-              :id="member.id"
-              @fetchMembers="fetchMembers"
+              :role="member.role"
+              :id="member.memberId"
+              @fetchMembers="async () => await fetchMembers()"
               @modify-member="
                 (selected) => toggleModal('edit-member', selected)
               "
@@ -123,20 +123,23 @@
           </div>
         </div>
       </transition>
-      <transition-group name="slide-fade">
-        <!-- <NewMember /> -->
+      <transition name="slide-fade">
         <AddMember
           :openModal="addMemberModalShow"
+          @fetch-members="async () => await fetchMembers()"
           @closeModal="toggleModal('add-member')"
         />
+      </transition>
+      <transition name="slide-fade" appear>
         <EditMember
+          v-if="editMemberModalShow"
           :openModal="editMemberModalShow"
           @closeModal="toggleModal('edit-member')"
-          @fetchMembers="fetchMembers"
+          @fetchMembers="async () => await fetchMembers()"
           :member="selectedMember"
           :user="user"
         />
-      </transition-group>
+      </transition>
     </div>
   </div>
 </template>
@@ -150,7 +153,6 @@ import { useDataStore } from "@/stores/dataStore";
 import EditMember from "@/components/teams/EditMember.vue";
 import LoadingShimmer from "@/components/util/LoadingShimmer.vue";
 import type { Group, IUser, Member, Roles } from "@/api/types";
-import { acceptRequest } from "@/api/teamApi";
 
 const viewFilters = ref(
   localStorage.getItem("viewFilters") === "true" ? true : false
@@ -188,35 +190,30 @@ const user = teamMembers.value.find((member: IUser) => {
   return member.id === useDataStore().user.id;
 });
 
-const accept = async () => {
-  const members = await useDataStore().fetchMembers();
-  console.log("user", teamMembers.value);
-  console.log("teamid: ", members[0].id);
-  console.log("userid: ", teamMembers.value[0].userId);
-  acceptRequest(teamMembers.value[0].id, teamMembers.value[0].userId).then(
-    (res) => {
-      console.log(res);
-    }
-  );
-};
-
 const fetchMembers = async () => {
   loading.value = true;
-  const members = await useDataStore().fetchMembers();
-  console.log("Members: ", members);
-  const users = await useDataStore().fetchAllUsers();
-  console.log("Users: ", users);
+  const members = ref([]);
+  members.value = await useDataStore().fetchMembers();
+  console.log("Members: ", members.value);
+  const users = ref([]);
+  users.value = await useDataStore().fetchAllUsers();
+  console.log("Users: ", users.value);
   // check each member and find user in users array
-  members.map((member: any) => {
+  members.value.map((member: any) => {
     console.log("Member: ", member);
-    let teamMember = users.find((user: IUser) => user.id === member.userId);
-    console.log("Team member: ", teamMember);
-    teamMember.status =
+    const teamMember = ref({} as any);
+    teamMember.value = users.value.find(
+      (user: IUser) => user.id === member.userId
+    );
+    teamMember.value.status =
       member.requestStatus === "pending" ? "pending" : member.status;
-    teamMember.role = member.role;
-    teamMember.isAdmin = member.isAdmin;
-    teamMember.userId = member.userId;
-    teamMembers.value.push(teamMember);
+    teamMember.value.role = member.role;
+    teamMember.value.isAdmin = member.isAdmin;
+    teamMember.value.userId = member.userId;
+    teamMember.value.memberId = member._id;
+    console.log("Team member: ", teamMember.value);
+    // teamMember.value.groups =
+    teamMembers.value.push(teamMember.value);
   });
 
   console.log("Members: ", teamMembers.value);

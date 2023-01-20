@@ -28,30 +28,41 @@
           />
         </div>
         <div class="flex flex-col gap-4">
-          <span class="-mb-3 text-small">Current Members in this group</span>
-          <div class="flex flex-row gap-4" v-for="member in groupMembers">
-            <div class="flex flex-row gap-4 items-center w-1/2">
-              <div class="avatar">
-                <span>JC</span>
-                <div class="avatar-status-online"></div>
-              </div>
-              <div class="flex flex-col">
-                <span class="text-default-semibold">Kirby Mini</span
-                ><span class="text-small">kirby@tailand.com</span>
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col">
+              <Dropdown
+                id_label="Add members"
+                :options="members"
+                @select-option="(member) => (selectedMember = member)"
+              />
+              <div
+                class="mt-2 button-small-add cursor-pointer w-fit"
+                @click="addNewMember"
+              >
+                <a>+ Add Member</a>
               </div>
             </div>
-            <div class="flex items-center justify-end w-1/2">
-              <div class="button-small-remove"><a href="">Remove</a></div>
+            <span class="-mb-3 text-small">Current Members in this group</span>
+            <div class="flex flex-row gap-4" v-for="member in groupMembersProp">
+              <div class="flex flex-row gap-4 items-center w-1/2">
+                <div class="avatar">
+                  <span>{{
+                    useDataStore().getInitial(member.firstName, member.lastName)
+                  }}</span>
+                  <div class="avatar-status-online"></div>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-default-semibold"
+                    >{{ member.firstName }} {{ member.lastName }}</span
+                  ><span class="text-small">{{ member.email }}</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-end w-1/2">
+                <button @click="() => removeGpMember(member)">
+                  <div class="button-small-remove">Remove</div>
+                </button>
+              </div>
             </div>
-          </div>
-          <div class="flex flex-row gap-4">
-            <div class="button-small-add"><a href="">+ Add Member</a></div>
-          </div>
-          <div class="flex flex-col">
-            <span class="text-small">Add Member in this Group</span>
-            <Dropdown
-              :options="[{ label: 'Kirby Mini', value: 'kirby mini' }]"
-            />
           </div>
         </div>
       </div>
@@ -66,12 +77,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { Group, Member } from "@/api/types";
+import type { Group } from "@/api/types";
 import { ref, onMounted } from "vue";
 import type { PropType } from "vue";
 import { editGroup } from "@/api/group";
 import { useDataStore } from "@/stores/dataStore";
 import Dropdown from "../util/Dropdown.vue";
+import { addGroupMember, removeGroupMember } from "@/api/teamApi";
+import { createToast } from "mosha-vue-toastify";
 
 const props = defineProps({
   openModal: {
@@ -82,13 +95,80 @@ const props = defineProps({
     type: Object as PropType<Group>,
     default: {},
   },
+  members: {
+    type: Array as PropType<any[]>,
+    default: [],
+  },
+  groupMembersProp: {
+    type: Array as PropType<any[]>,
+    default: [],
+  },
 });
 
 const group = ref(props.group || ({} as Group));
 const { name, groupMemberId } = group.value;
 
 const groupName = ref(name);
-const groupMembers = ref(groupMemberId as Member[]);
+const groupMembers = ref(groupMemberId as any[]);
+const selectedMember = ref({} as any);
+
+const addNewMember = async () => {
+  if (
+    selectedMember.value.memberId &&
+    !props.groupMembersProp.includes(selectedMember.value.memberId)
+  ) {
+    console.log("add new member: ", selectedMember.value);
+
+    console.log("group id", group.value.id);
+    console.log("member id", selectedMember.value.id);
+
+    const newMember = await addGroupMember(
+      group.value.id,
+      selectedMember.value.memberId
+    );
+    console.log("new member: ", newMember);
+    createToast(
+      `${selectedMember.value.firstName} ${selectedMember.value.lastName} added to group ${groupName.value}`,
+      {
+        type: "success",
+        position: "top-right",
+        timeout: 3000,
+      }
+    );
+    emit("fetchGroups");
+  } else {
+    createToast(
+      `No member selected or is already in group ${groupName.value}`,
+      {
+        type: "danger",
+        position: "top-right",
+        timeout: 3000,
+      }
+    );
+  }
+};
+
+const removeGpMember = async (member: any) => {
+  console.log("remove member: ", selectedMember.value);
+
+  console.log("group id", group.value.id);
+  console.log("member id", member.memberId);
+
+  const removedMember = await removeGroupMember(
+    group.value.id,
+    member.memberId
+  );
+  console.log("removed member: ", removedMember);
+  createToast(
+    `${selectedMember.value.firstName} ${selectedMember.value.lastName} removed from group ${groupName.value}`,
+    {
+      type: "success",
+      position: "top-right",
+      timeout: 3000,
+    }
+  );
+  emit("fetchGroups");
+};
 
 const emit = defineEmits(["closeModal", "fetchGroups"]);
 const toggleModal = () => {
@@ -109,6 +189,10 @@ const updateGroup = () => {
 onMounted(() => {
   console.log("mounted edit group");
   console.log(props.group);
+  console.log("Team Members ", props.members);
+  props.members.forEach((member) => {
+    console.log("member id: ", member.memberId);
+  });
 });
 </script>
 

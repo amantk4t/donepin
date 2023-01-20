@@ -71,14 +71,40 @@
 import { ref, onMounted } from "vue";
 import { useDataStore } from "@/stores/dataStore";
 import authApi, { getMeFn } from "@/api/authApi";
+import { createToast } from "mosha-vue-toastify";
+import Invitation from "@/components/util/Invitation.vue";
 
 onMounted(async () => {
   const user = await getMeFn();
   console.log(user);
   const userId = user.data.id;
-  const response = await authApi.get(
-    `/notifications/getNotifications/${userId}`
-  );
-  console.log(response);
+  const response = await authApi.post(`/messages/getMessages/`, {
+    userId: userId,
+  });
+  const messages = response.data?.data[0];
+  console.log(messages);
+  if (messages) {
+    const { close } = createToast(Invitation, {
+      timeout: -1,
+      type: "default",
+      position: "bottom-right",
+      hideProgressBar: true,
+    });
+  }
+
+  //   {
+  //     "_id": "63c913a0dba253119c452a40",
+  //     "teamId": {
+  //         "_id": "63c2c1b1777302f4978d9aa7",
+  //         "id": "63c2c1b1777302f4978d9aa7"
+  //     },
+  //     "userId": "63c2daf1277433372107553a",
+  //     "to": "elbethelmebrahtom7@gmail.com",
+  //     "from": "amantk4t@gmail.com",
+  //     "message": "message",
+  //     "createdAt": "2023-01-19T09:55:44.264Z",
+  //     "updatedAt": "2023-01-19T09:55:44.264Z",
+  //     "__v": 0
+  // }
 });
 </script>

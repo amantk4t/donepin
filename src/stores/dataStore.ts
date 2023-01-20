@@ -30,16 +30,14 @@ export const useDataStore = defineStore({
       const names = fullName.split(" ");
       let initials = names[0].substring(0, 1).toUpperCase();
       if (names.length > 1) {
-        initials += names[names.length - 1].substring(0, 1).toUpperCase();
+        initials += names[1].substring(0, 1).toUpperCase();
       }
       return initials;
     },
     getInitial(first: string, last: string) {
-      const names = first + last;
-      let initials = names[0].substring(0, 1).toUpperCase();
-      if (names.length > 1) {
-        initials += names[names.length - 1].substring(0, 1).toUpperCase();
-      }
+      const initials =
+        first?.substring(0, 1).toUpperCase() +
+        last?.substring(0, 1).toUpperCase();
       return initials;
     },
 
@@ -79,14 +77,26 @@ export const useDataStore = defineStore({
       localStorage.setItem("users", this.users);
       return this.users;
     },
-    // async fetchUserById(userId: string) {
-    //   this.checkFromLocalStorage();
-    //   const users = await this.fetchAllUsers();
-    //   console.log("users", users);
-    //   console.log("userId", userId);
-    //   console.log("user", user);
-    //   return user;
-    // },
+    async fetchUserById(userId: string) {
+      this.checkFromLocalStorage();
+      const users = await this.fetchAllUsers();
+      const user = users.find((usr: IUser) => {
+        if (usr.id === userId) {
+          return usr;
+        }
+      });
+      return user;
+    },
+    async fetchUserByEmail(email: string) {
+      this.checkFromLocalStorage();
+      const users = await this.fetchAllUsers();
+      const user = users.find((usr: IUser) => {
+        if (usr.email === email) {
+          return usr;
+        }
+      });
+      return user;
+    },
     async fetchTeam() {
       const team = await getTeams(await this.fetchUser());
       localStorage.setItem("teamId", team.id);
