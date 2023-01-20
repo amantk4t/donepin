@@ -4,6 +4,9 @@ module.exports = {
   theme: {
     extend: {},
   },
-  darkMode: "class",
+  darkMode: false,
+  daisyui: {
+    themes: false,
+  },
   plugins: [require("daisyui")],
 };
